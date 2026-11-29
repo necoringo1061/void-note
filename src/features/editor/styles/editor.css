@@ -1,0 +1,323 @@
+/* エディタ全体 */
+.cm-editor {
+  flex: 1 1 0;       /* height: 100% の代わりに、残りの高さを使う */
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+.cm-editor .cm-scroller {
+  overflow: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Chrome / Edge */
+.cm-editor .cm-scroller::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.cm-editor .cm-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cm-editor .cm-scroller::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.cm-editor .cm-scroller::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* 編集領域 */
+.cm-editor .cm-content {
+  font-family: inherit;
+  min-width: 0;
+  font-size: 16px;
+  padding: 20px;
+  caret-color: var(--primary);
+}
+
+/* 行番号 */
+.cm-editor .cm-gutters {
+  display: none;
+}
+
+/* アクティブ行 */
+.cm-editor .cm-activeLine {
+  background-color: transparent;
+}
+
+/* フォーカス時の枠線 */
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+/* 選択範囲 */
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background: rgba(100, 150, 255, 0.3) !important;
+}
+
+/* 本文: 日本語の長文向けに行間と字間を広げる */
+.cm-editor .cm-content {
+  font-size: 16px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+}
+
+/* H1: 縦線 + 角ブラケット */
+.cm-editor .cm-line.cm-heading-1 {
+  --pt: 24px;
+  position: relative;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  padding: var(--pt) 0 14px 20px;
+  border-left: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.cm-editor .cm-line.cm-heading-1::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: calc(var(--pt) - 6px);
+  width: 16px;
+  height: 16px;
+  border-top: 2px solid var(--primary);
+  border-left: 2px solid var(--primary);
+  pointer-events: none;
+}
+
+/* H2: 下線ライン(濃い短線 + 右へ消えるグラデーション)
+   margin は CodeMirror の高さ測定に含まれず、座標がずれるため使わない。
+   旧 margin-bottom(24px)は padding-bottom に含め、線は --line-gap 分だけ上に置く */
+.cm-editor .cm-line.cm-heading-2 {
+  --pt: 34px;
+  --pb: 36px;        /* 旧: padding-bottom 12px + margin-bottom 24px */
+  --line-gap: 24px;  /* 旧 margin-bottom の分 */
+  position: relative;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  padding: var(--pt) 0 var(--pb) 0;
+}
+/* 細い線: 左のprimaryから右へ透明に */
+.cm-editor .cm-line.cm-heading-2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--line-gap);
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 20%, transparent) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+/* 太い短線: 細い線の左端に重ねる */
+.cm-editor .cm-line.cm-heading-2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--line-gap) - 1px);
+  width: 36px;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* H3: 縦棒(旧H2) */
+.cm-editor .cm-line.cm-heading-3 {
+  --pt: 28px;
+  position: relative;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  padding: var(--pt) 0 6px 16px;
+}
+.cm-editor .cm-line.cm-heading-3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--pt) + 0.25em); /* 行の高さ 1.5em の中で棒(1em)を中央に置く */
+  width: 3px;
+  height: 1em;
+  background: linear-gradient(to bottom, var(--primary), #536174);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* H4: 四角のリストマーカー */
+.cm-editor .cm-line.cm-heading-4 {
+  --pt: 22px;
+  position: relative;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  padding: var(--pt) 0 4px 20px;
+}
+.cm-editor .cm-line.cm-heading-4::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: calc(var(--pt) + 0.8em); /* 行の中央 */
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  background: var(--primary);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* H5: シェブロン(›)マーカー */
+.cm-editor .cm-line.cm-heading-5 {
+  --pt: 22px;
+  position: relative;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  padding: var(--pt) 0 4px 20px;
+}
+.cm-editor .cm-line.cm-heading-5::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: calc(var(--pt) + 0.8em); /* 行の中央 */
+  width: 6px;
+  height: 6px;
+  margin-top: -4px;
+  border-top: 2px solid var(--primary);
+  border-right: 2px solid var(--primary);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* 見出しの # は小さめに */
+.cm-editor .cm-line[class*="cm-heading-"] .cm-md-syntax {
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+  vertical-align: 0.15em;
+}
+
+:root {
+  --md-strong: #749ad1;
+  --md-em: #667da0;
+  --md-code-background: #3a475c;
+  --md-code: #98bdf0;
+  --md-syntax: #526c94;
+  --md-quote: var(--md-em);
+}
+
+/* 表示中のMarkdown記号は控えめに */
+.cm-editor .cm-md-syntax {
+  color: var(--md-syntax);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+.cm-editor .cm-md-strong {
+  color: var(--md-strong);
+  font-weight: 800;
+}
+
+.cm-editor .cm-md-em {
+  color: var(--md-em);
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* 横の margin はカーソル・選択の描画がずれる原因になるため padding にする */
+.cm-editor .cm-md-code {
+  background-color: var(--md-code-background);
+  color: var(--md-code);
+  border-radius: 3px;
+  padding: 1px 8px;
+}
+
+.cm-editor .cm-md-quote {
+  color: var(--md-quote);
+}
+
+.cm-editor .cm-md-bullet {
+  color: var(--primary);
+  display: inline-block;
+  width: 1em;
+}
+
+/* 数式ウィジェット共通 */
+.cm-editor .cm-math-widget {
+  letter-spacing: 0; /* 本文の字間が KaTeX に継承されるのを防ぐ */
+}
+
+/* ブロック数式: margin は高さ測定に含まれないので padding で余白を取る */
+.cm-editor div.cm-math-widget {
+  min-width: 0;
+  display: flow-root;
+  padding: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.cm-editor .cm-math-widget .katex-display {
+  margin: 0; /* KaTeX 既定の margin: 1em 0 を無効化 */
+}
+
+/* インライン数式: 行の高さを本文と同じに固定する */
+.cm-editor span.cm-math-widget {
+  display: inline-block;
+  height: 1.9em; /* .cm-content の line-height と同じにする */
+  line-height: 1.9;
+  vertical-align: top;
+}
+.cm-editor span.cm-math-widget .katex {
+  line-height: 1.2;
+}
+
+/* ブロック数式: 親の幅に収めて、長いときは横スクロール */
+.cm-editor div.cm-math-widget {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.cm-editor .cm-math-widget .katex-display {
+  margin: 0;               /* KaTeX 既定の margin: 1em 0 を無効化 */
+  overflow: visible;       /* スクロールは外側の .cm-math-widget に任せる */
+}
+.cm-editor .cm-math-widget .katex-display > .katex {
+  white-space: nowrap;     /* 数式を折り返さず、横に伸ばす */
+}
+
+/* 縦に大きいインライン数式: 高さ固定をやめて、中身に合わせて行を広げる */
+.cm-editor span.cm-math-widget.cm-math-tall {
+  height: auto;
+  line-height: 1.2;
+  vertical-align: middle;
+  padding: 0.3em 0;       /* 前後の行との間隔。margin は測定に入らないので padding を使う */
+  overflow-y: visible;
+}
+.cm-editor span.cm-math-widget.cm-math-tall .katex {
+  line-height: 1.2;
+}

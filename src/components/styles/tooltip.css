@@ -1,0 +1,47 @@
+.tooltip-wrapper {
+  display: inline-flex;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 6px 10px;
+  border-radius: 5px;
+
+  background: #202b3c;
+  border: 1px solid #354258;
+  color: #e2e8f0;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  max-width: calc(100vw - 16px);
+  overflow-wrap: anywhere;
+
+  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+
+  pointer-events: none;
+
+  animation: tooltip-fade-in 120ms ease 350ms both;
+}
+
+.tooltip-shortcut {
+  color: #8997ab;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@keyframes tooltip-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

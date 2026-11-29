@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+
+:root {
+
+  --background: #151923;
+  --surface: #1B202C;
+  --menu: #282F3D;
+
+
+  --button-hover: #292F3D;
+  --button-active: #343E50;
+
+  /* text */
+  --text-primary: #DDE1E9;
+  --text-muted: #55657c;
+
+
+
+  /* ===== Accent ===== */
+  --primary: #75A9E6;
+  --primary-hover: #8AB8ED;
+  --primary-active: #5E91D0;
+  --primary-disabled: #465E7B;
+
+  /* ===== Background ===== */
+  
+  --button-hover: #3e4b63;
+  --danger: #d66a6a;
+  --border: #637997;
+  
+
+  --button-muted-hover: #353d4b;
+
+  --text-title: #b8b9f0;
+  
+
+  --border-muted: #516179;
+
+  
+
+
+
+  --sidebar: #252C37;
+  
+  --surface-hover: #394557;
+  --surface-active: #424F63;
+
+  /* ===== Button ===== */
+  --button-primary: #75A9E6;
+  --button-primary-hover: #8AB8ED;
+  --button-primary-active: #5E91D0;
+
+  --button-secondary: #394557;
+  --button-secondary-hover: #46546A;
+  --button-secondary-active: #303B4C;
+
+  --button-ghost-hover: #394557;
+  --button-ghost-active: #424F63;
+
+  /* ===== Text ===== */
+  
+  --text-secondary: #A5AFBF;
+  
+  --text-disabled: #8ea1bb;
+  --text-on-primary: #1D2938;
+
+  /* ===== Border ===== */
+  
+  --border-hover: #526176;
+  --border-focus: #75A9E6;
+
+  /* ===== Input ===== */
+  --input-background: #252C37;
+  --input-hover: #303947;
+  --input-focus: #303947;
+  --input-placeholder: #737F91;
+
+  /* ===== Scrollbar ===== */
+  --scrollbar: #465164;
+  --scrollbar-hover: #5A6A82;
+
+  /* ===== Status ===== */
+  --success: #79B89A;
+  --warning: #D9AD70;
+  
+  --info: #75A9E6;
+}
+
+.navigation-button.active {
+  background-color: var(--toggle-button-active);
+  color: var(--text-primary);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+
+
+  /* button */
+  --color-button-hover: var(--button-hover);
+  --color-button-active: var(--button-active);
+
+
+
+
+
+
+
+  --color-menu: var(--menu);
+  --color-button-muted-hover: var(--button-muted-hover);
+  --color-border-muted: var(--border-muted);
+
+  /* Accent */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-disabled: var(--primary-disabled);
+
+  /* Background */
+  --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
+  --color-button-hover: var(--button-hover);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+
+  /* Button */
+  --color-button-primary: var(--button-primary);
+  --color-button-primary-hover: var(--button-primary-hover);
+  --color-button-primary-active: var(--button-primary-active);
+
+  --color-button-secondary: var(--button-secondary);
+  --color-button-secondary-hover: var(--button-secondary-hover);
+  --color-button-secondary-active: var(--button-secondary-active);
+
+  --color-button-ghost-hover: var(--button-ghost-hover);
+  --color-button-ghost-active: var(--button-ghost-active);
+
+  /* Text */
+  --color-text-title: var(--text-title);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-on-primary: var(--text-on-primary);
+
+  /* Border */
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-border-focus: var(--border-focus);
+
+  /* Input */
+  --color-input-background: var(--input-background);
+  --color-input-hover: var(--input-hover);
+  --color-input-focus: var(--input-focus);
+  --color-input-placeholder: var(--input-placeholder);
+
+  /* Scrollbar */
+  --color-scrollbar: var(--scrollbar);
+  --color-scrollbar-hover: var(--scrollbar-hover);
+
+  /* Status */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+}
+
+/* Scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Chrome / Edge */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+
+
+
+
+
+
+.math-display {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  text-align: center;
+}
+
+.math-source-hidden {
+  display: none;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+/* カーソル(drawSelection が描画する要素) */
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left-color: var(--primary);
+  border-left-width: 2px;
+}
+

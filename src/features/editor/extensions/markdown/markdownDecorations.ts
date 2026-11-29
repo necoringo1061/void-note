@@ -1,0 +1,193 @@
+import {
+  Decoration,
+  EditorView,
+  ViewPlugin,
+  WidgetType,
+  type DecorationSet,
+  type ViewUpdate,
+} from "@codemirror/view";
+import type { Range } from "@codemirror/state";
+import { syntaxTree } from "@codemirror/language";
+import { ImageWidget } from "./widgets/imageWidget";
+
+// 非表示対象のMarkdown記号
+const MARKDOWN_MARKS = new Set([
+  "HeaderMark",
+  "EmphasisMark",
+  "StrikethroughMark",
+  "CodeMark",
+  "LinkMark",
+  "HighlightMark",
+  "URL", // [text](url) の url 部分
+  "QuoteMark",
+]);
+
+// ![alt](url "title") から alt と url を取り出す
+const IMAGE_SYNTAX = /^!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)$/;
+
+const hideDecoration = Decoration.replace({});
+
+class BulletWidget extends WidgetType {
+  eq() {
+    return true; // 全て同じ見た目なので使い回せる
+  }
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = "cm-md-bullet";
+    span.textContent = "•";
+    return span;
+  }
+}
+
+const bulletDecoration = Decoration.replace({ widget: new BulletWidget() });
+
+const buildDecorations = (
+  view: EditorView,
+  getBaseDir: () => string
+): DecorationSet => {
+  // RangeSetBuilder は追加順が厳密で、visibleRanges の重なりで例外になるため、
+  // 配列に集めて最後に並べ替える
+  const decos: Range<Decoration>[] = [];
+  const seen = new Set<string>(); // 同じ範囲・同じ種類の二重追加を防ぐ
+  const { state } = view;
+  const ranges = state.selection.ranges;
+
+  // 範囲がカーソル/選択に触れているか(境界も含む)
+  const touchesSelection = (from: number, to: number) =>
+    view.hasFocus && ranges.some((r) => r.from <= to && r.to >= from);
+
+  // 範囲の装飾(置換など)を追加
+  const add = (from: number, to: number, deco: Decoration, tag: string) => {
+    if (to <= from) return; // 長さ0の置換は追加しない
+    const key = `${tag}:${from}:${to}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    decos.push(deco.range(from, to));
+  };
+
+  // 行の装飾を追加
+  const addLine = (pos: number, deco: Decoration, tag: string) => {
+    const key = `${tag}:${pos}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    decos.push(deco.range(pos));
+  };
+
+  // 表示範囲だけを走査(パフォーマンス対策)
+  for (const { from, to } of view.visibleRanges) {
+    syntaxTree(state).iterate({
+      from,
+      to,
+      enter(node) {
+        // 見出し行にline decorationを付与
+        const heading = /^ATXHeading(\d)$/.exec(node.name);
+        if (heading) {
+          const line = state.doc.lineAt(node.from);
+          addLine(
+            line.from,
+            Decoration.line({ class: `cm-heading-${heading[1]}` }),
+            "heading"
+          );
+          return;
+        }
+
+        // 画像: カーソルが記法に触れていなければ、全体を画像に置き換える
+        // (LinkMark などを隠す処理より前に置く)
+        if (node.name === "Image") {
+          if (touchesSelection(node.from, node.to)) return; // 編集中は元の文字を見せる
+
+          const m = IMAGE_SYNTAX.exec(state.doc.sliceString(node.from, node.to));
+          if (!m) return;
+
+          add(
+            node.from,
+            node.to,
+            Decoration.replace({
+              widget: new ImageWidget(m[2], m[1], getBaseDir()),
+            }),
+            "image"
+          );
+          return false; // 中の LinkMark や URL は処理しない
+        }
+
+        // 箇条書き: カーソルが行の外なら "-" "*" "+" を「•」に置き換える
+        if (node.name === "ListMark") {
+          const text = state.doc.sliceString(node.from, node.to);
+          const line = state.doc.lineAt(node.from);
+
+          // 番号付きリスト("1." など)は置き換えない
+          if (/^[-*+]$/.test(text) && !touchesSelection(line.from, line.to)) {
+            add(node.from, node.to, bulletDecoration, "bullet");
+          }
+          return;
+        }
+
+        if (!MARKDOWN_MARKS.has(node.name)) return;
+
+        const parent = node.node.parent;
+        if (!parent) return;
+
+        // 親要素にカーソルがあれば記号を表示
+        // (色などの見た目は HighlightStyle の cm-md-syntax が担当)
+        if (touchesSelection(parent.from, parent.to)) return;
+
+        // URL は Link の中にある場合のみ隠す(画像等の別用途と区別)
+        if (node.name === "URL" && parent.name !== "Link") return;
+
+        let end = node.to;
+        // 見出しの "# " は後ろのスペースも一緒に隠す
+        if (
+          node.name === "HeaderMark" &&
+          state.doc.sliceString(end, end + 1) === " "
+        ) {
+          end += 1;
+        }
+
+        add(node.from, end, hideDecoration, "hide");
+      },
+    });
+  }
+
+  // true: 位置順に並べ替える(追加順が前後していてもエラーにならない)
+  return Decoration.set(decos, true);
+};
+
+export const markdownDecorations = (getBaseDir: () => string) =>
+  ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet;
+
+      constructor(view: EditorView) {
+        this.decorations = this.safeBuild(view);
+      }
+
+      update(update: ViewUpdate) {
+        if (
+          update.docChanged ||
+          update.selectionSet ||
+          update.viewportChanged ||
+          update.focusChanged
+        ) {
+          this.decorations = this.safeBuild(update.view, this.decorations);
+        }
+      }
+
+      // 例外が出てもプラグインが止まらないようにする(失敗時は直前の装飾を残す)
+      safeBuild(view: EditorView, fallback?: DecorationSet): DecorationSet {
+        try {
+          return buildDecorations(view, getBaseDir);
+        } catch (e) {
+          console.error("[decorations] 構築に失敗", e);
+          return fallback ?? Decoration.none;
+        }
+      }
+    },
+    {
+      decorations: (plugin) => plugin.decorations,
+      // 置換(非表示の記号・画像・「•」)の範囲をカーソルが1つの塊として飛び越えるようにする
+      provide: (plugin) =>
+        EditorView.atomicRanges.of(
+          (view) => view.plugin(plugin)?.decorations ?? Decoration.none
+        ),
+    }
+  );
