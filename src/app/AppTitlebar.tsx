@@ -47,7 +47,7 @@ export const AppTitlebar = () => {
             className="h-4 w-4 shrink-0"
             style={{
               filter:
-                "hue-rotate(105deg) saturate(1.35) brightness(1.05) drop-shadow(0 0 5px rgba(227, 79, 208, 0.55))",
+                "hue-rotate(105deg) saturate(1.35) brightness(1.05)",
             }}
           />
           <p

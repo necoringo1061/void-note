@@ -34,7 +34,7 @@ class BulletWidget extends WidgetType {
   toDOM() {
     const span = document.createElement("span");
     span.className = "cm-md-bullet";
-    span.textContent = "•";
+    span.textContent = "◆";
     return span;
   }
 }
@@ -149,7 +149,7 @@ const buildDecorations = (
           return false; // 中の LinkMark や URL は処理しない
         }
 
-        // 箇条書き: カーソルが行の外なら "-" "*" "+" を「•」に置き換える
+        // 箇条書き: カーソルが行の外なら "-" "*" "+" を小さなダイヤ「◆」に置き換える
         if (node.name === "ListMark") {
           const text = state.doc.sliceString(node.from, node.to);
           const line = state.doc.lineAt(node.from);
@@ -223,7 +223,7 @@ export const markdownDecorations = (getBaseDir: () => string) =>
     },
     {
       decorations: (plugin) => plugin.decorations,
-      // 置換(非表示の記号・画像・「•」)の範囲をカーソルが1つの塊として飛び越えるようにする
+      // 置換(非表示の記号・画像・「◆」)の範囲をカーソルが1つの塊として飛び越えるようにする
       provide: (plugin) =>
         EditorView.atomicRanges.of(
           (view) => view.plugin(plugin)?.decorations ?? Decoration.none
