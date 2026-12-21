@@ -623,10 +623,12 @@
   color: #ecd9f2;
 }
 
-/* 隠した ``` の行: パネルの上下の薄い余白として潰す */
+/* ``` の行: 表示/非表示で高さが変わらないよう、常に小さい行にする。
+   非表示のときはパネルの上下の薄い余白、表示のときは言語名が小さく見える */
 .cm-editor .cm-line.cm-md-codeblock-fence {
-  font-size: 8px;
-  line-height: 1;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 /* 表ウィジェット: Obsidian風に罫線は下線だけ */

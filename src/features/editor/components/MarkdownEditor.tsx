@@ -6,7 +6,10 @@ import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { GFM } from "@lezer/markdown";
 import { markdownTheme, markdownHighlight, HighlightExtension } from "@/features/editor/extensions/markdown";
-import { markdownDecorations } from "../extensions/markdown/markdownDecorations";
+import {
+  markdownDecorations,
+  tableField,
+} from "../extensions/markdown/markdownDecorations";
 import { imagePasteExtension } from "../extensions/markdown/widgets/imagePaste";
 import { mathField, MathParser } from "../extensions/math/mathExtension";
 import "../styles/editor.css";
@@ -57,6 +60,7 @@ export const MarkdownEditor = ({ content, filePath, onChange }: Props) => {
         markdownTheme,
         markdownHighlight,
         markdownDecorations(getBaseDir),
+        tableField, // 表の描画(block decoration は StateField で出す)
         imagePasteExtension(getBaseDir),
         mathField,
         EditorView.updateListener.of((update) => {

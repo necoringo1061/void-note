@@ -6,7 +6,7 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
-import type { Range } from "@codemirror/state";
+import { StateField, type EditorState, type Range } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { ImageWidget } from "./widgets/imageWidget";
 
@@ -101,7 +101,7 @@ class TableWidget extends WidgetType {
   }
 
   get estimatedHeight() {
-    return this.source.split("\n").length * 38 + 16;
+    return (this.source.split("\n").length - 1) * 37 + 20;
   }
 
   toDOM(view: EditorView) {
@@ -159,6 +159,59 @@ class TableWidget extends WidgetType {
     return true; // mousedown は上で自前処理する
   }
 }
+
+
+// 表の装飾。block: true の置換は ViewPlugin では指定できない
+// (RangeError になって表示が壊れる)ので、数式と同じく StateField で出す
+const buildTableDecorations = (state: EditorState): DecorationSet => {
+  const decos: Range<Decoration>[] = [];
+  const ranges = state.selection.ranges;
+  syntaxTree(state).iterate({
+    enter(node) {
+      if (node.name !== "Table") return;
+      const firstLine = state.doc.lineAt(node.from);
+      const lastLine = state.doc.lineAt(Math.max(node.from, node.to - 1));
+      const active = ranges.some(
+        (r) => r.from <= node.to && r.to >= node.from
+      );
+      if (active) {
+        // 編集中はソースのまま、行にだけ印を付ける
+        for (let n = firstLine.number; n <= lastLine.number; n++) {
+          decos.push(
+            Decoration.line({ class: "cm-md-table-line" }).range(
+              state.doc.line(n).from
+            )
+          );
+        }
+      } else {
+        decos.push(
+          Decoration.replace({
+            widget: new TableWidget(
+              state.doc.sliceString(firstLine.from, lastLine.to)
+            ),
+            block: true,
+          }).range(firstLine.from, lastLine.to)
+        );
+      }
+      return false; // 中の記号は処理しない
+    },
+  });
+  return Decoration.set(decos, true);
+};
+
+export const tableField = StateField.define<DecorationSet>({
+  create: buildTableDecorations,
+  // 構文解析が進んだときも dispatch が来るので、毎回作り直す
+  update: (_deco, tr) => buildTableDecorations(tr.state),
+  provide: (f) => [
+    EditorView.decorations.from(f),
+    EditorView.atomicRanges.of((view) =>
+      view.state.field(f).update({
+        filter: (_from, _to, value) => !!value.spec.widget,
+      })
+    ),
+  ],
+});
 
 const buildDecorations = (
   view: EditorView,
@@ -248,35 +301,16 @@ const buildDecorations = (
               node.name === "FencedCode" &&
               (n === first || n === last) &&
               isFence(line.text);
-            if (fenceLine && !active) {
+            if (fenceLine) {
               cls += " cm-md-codeblock-fence";
-              add(line.from, line.to, hideDecoration, "hide-fence");
+              if (!active) add(line.from, line.to, hideDecoration, "hide-fence");
             }
             addLine(line.from, Decoration.line({ class: cls }), "code-line");
           }
           return false; // コードの中身は記号として扱わない
         }
         if (node.name === "Table") {
-          if (touchesSelection(node.from, node.to)) {
-            // 編集中はソースのまま
-            addLineRange(node.from, node.to, "cm-md-table-line", "table-line");
-          } else {
-            // カーソルが外なら表として描画する
-            const firstLine = state.doc.lineAt(node.from);
-            const lastLine = state.doc.lineAt(Math.max(node.from, node.to - 1));
-            add(
-              firstLine.from,
-              lastLine.to,
-              Decoration.replace({
-                widget: new TableWidget(
-                  state.doc.sliceString(firstLine.from, lastLine.to)
-                ),
-                block: true,
-              }),
-              "table-widget"
-            );
-            return false; // 中の記号は処理しない
-          }
+          return false; // 表は tableField(StateField)側で描画する
         }
         if (node.name === "HorizontalRule") {
           const line = state.doc.lineAt(node.from);
@@ -383,8 +417,11 @@ export const markdownDecorations = (getBaseDir: () => string) =>
       decorations: (plugin) => plugin.decorations,
       // 置換(非表示の記号・画像・「•」)の範囲をカーソルが1つの塊として飛び越えるようにする
       provide: (plugin) =>
-        EditorView.atomicRanges.of(
-          (view) => view.plugin(plugin)?.decorations ?? Decoration.none
+        EditorView.atomicRanges.of((view) =>
+          (view.plugin(plugin)?.decorations ?? Decoration.none).update({
+            filter: (from, to, value) =>
+              !!value.spec.widget || (to > from && !value.spec.class),
+          })
         ),
     }
   );
