@@ -622,3 +622,59 @@
   padding-left: 0;
   color: #ecd9f2;
 }
+
+/* 隠した ``` の行: パネルの上下の薄い余白として潰す */
+.cm-editor .cm-line.cm-md-codeblock-fence {
+  font-size: 8px;
+  line-height: 1;
+}
+
+/* 表ウィジェット: Obsidian風に罫線は下線だけ */
+.cm-editor .cm-md-table-widget {
+  padding: 10px 0;
+  overflow-x: auto;
+  letter-spacing: 0.01em;
+}
+.cm-editor .cm-md-table-widget table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.cm-editor .cm-md-table-widget th,
+.cm-editor .cm-md-table-widget td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-muted);
+  vertical-align: top;
+}
+.cm-editor .cm-md-table-widget th {
+  color: #fdf6fc;
+  font-weight: 700;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--primary) 40%, var(--border-muted));
+}
+.cm-editor .cm-md-table-widget td {
+  color: var(--text-primary);
+}
+.cm-editor .cm-md-table-widget tbody tr:hover td {
+  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.cm-editor .cm-md-table-widget code {
+  background-color: color-mix(in srgb, var(--accent-violet) 15%, transparent);
+  color: #f6d7f1;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+}
+.cm-editor .cm-md-table-widget mark {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--text-primary);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.cm-editor .cm-md-table-widget a {
+  color: var(--primary-hover);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  text-underline-offset: 3px;
+}

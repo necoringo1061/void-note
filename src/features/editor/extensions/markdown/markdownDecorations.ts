@@ -41,6 +41,125 @@ class BulletWidget extends WidgetType {
 
 const bulletDecoration = Decoration.replace({ widget: new BulletWidget() });
 
+
+/* ---------- 表ウィジェット ---------- */
+
+// "| a | b |" をセルの配列にする(\| はエスケープとして残す)
+const splitTableRow = (line: string): string[] => {
+  let t = line.trim();
+  if (t.startsWith("|")) t = t.slice(1);
+  if (t.endsWith("|") && !t.endsWith("\\|")) t = t.slice(0, -1);
+  return t.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+};
+
+// セル内の簡単なインライン記法(**太字** *斜体* `コード` ~~打ち消し~~
+// ==ハイライト== [リンク](url))を DOM にする。テキストは textNode で入れる
+const renderInline = (parent: HTMLElement, text: string) => {
+  const re =
+    /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|~~[^~]+~~|==[^=]+==|\[[^\]]+\]\([^)]+\))/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last)
+      parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+    const tok = m[0];
+    let el: HTMLElement;
+    if (tok.startsWith("**")) {
+      el = document.createElement("strong");
+      el.textContent = tok.slice(2, -2);
+    } else if (tok.startsWith("~~")) {
+      el = document.createElement("s");
+      el.textContent = tok.slice(2, -2);
+    } else if (tok.startsWith("==")) {
+      el = document.createElement("mark");
+      el.textContent = tok.slice(2, -2);
+    } else if (tok.startsWith("`")) {
+      el = document.createElement("code");
+      el.textContent = tok.slice(1, -1);
+    } else if (tok.startsWith("[")) {
+      const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(tok)!;
+      el = document.createElement("a");
+      el.textContent = link[1];
+      (el as HTMLAnchorElement).href = link[2];
+    } else {
+      el = document.createElement("em");
+      el.textContent = tok.slice(1, -1);
+    }
+    parent.appendChild(el);
+    last = m.index + tok.length;
+  }
+  if (last < text.length)
+    parent.appendChild(document.createTextNode(text.slice(last)));
+};
+
+class TableWidget extends WidgetType {
+  constructor(readonly source: string) {
+    super();
+  }
+
+  eq(other: TableWidget) {
+    return other.source === this.source;
+  }
+
+  get estimatedHeight() {
+    return this.source.split("\n").length * 38 + 16;
+  }
+
+  toDOM(view: EditorView) {
+    const wrap = document.createElement("div");
+    wrap.className = "cm-md-table-widget";
+
+    const lines = this.source.split("\n").filter((l) => l.trim() !== "");
+    const header = splitTableRow(lines[0] ?? "");
+    const aligns = splitTableRow(lines[1] ?? "").map((c) =>
+      c.startsWith(":") && c.endsWith(":")
+        ? "center"
+        : c.endsWith(":")
+          ? "right"
+          : "left"
+    );
+    const rows = lines.slice(2).map(splitTableRow);
+
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    const htr = document.createElement("tr");
+    header.forEach((cell, i) => {
+      const th = document.createElement("th");
+      th.style.textAlign = aligns[i] ?? "left";
+      renderInline(th, cell);
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      header.forEach((_, i) => {
+        const td = document.createElement("td");
+        td.style.textAlign = aligns[i] ?? "left";
+        renderInline(td, row[i] ?? "");
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    // クリックでソース表示に切り替えて編集できるようにする
+    wrap.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const from = view.posAtDOM(wrap);
+      view.dispatch({ selection: { anchor: from + 2 }, scrollIntoView: true });
+      view.focus();
+    });
+    return wrap;
+  }
+
+  ignoreEvent() {
+    return true; // mousedown は上で自前処理する
+  }
+}
+
 const buildDecorations = (
   view: EditorView,
   getBaseDir: () => string
@@ -117,17 +236,47 @@ const buildDecorations = (
           // パネルの角丸のため、最初と最後の行に印を付ける
           const first = state.doc.lineAt(node.from).number;
           const last = state.doc.lineAt(Math.max(node.from, node.to - 1)).number;
+          // カーソルがブロックの外なら ``` の行を隠す(編集中は見せる)
+          const active = touchesSelection(node.from, node.to);
+          const isFence = (text: string) => /^\s*(```+|~~~+)/.test(text);
           for (let n = first; n <= last; n++) {
             const line = state.doc.line(n);
             let cls = "cm-md-codeblock-line";
             if (n === first) cls += " cm-md-codeblock-first";
             if (n === last) cls += " cm-md-codeblock-last";
+            const fenceLine =
+              node.name === "FencedCode" &&
+              (n === first || n === last) &&
+              isFence(line.text);
+            if (fenceLine && !active) {
+              cls += " cm-md-codeblock-fence";
+              add(line.from, line.to, hideDecoration, "hide-fence");
+            }
             addLine(line.from, Decoration.line({ class: cls }), "code-line");
           }
           return false; // コードの中身は記号として扱わない
         }
         if (node.name === "Table") {
-          addLineRange(node.from, node.to, "cm-md-table-line", "table-line");
+          if (touchesSelection(node.from, node.to)) {
+            // 編集中はソースのまま
+            addLineRange(node.from, node.to, "cm-md-table-line", "table-line");
+          } else {
+            // カーソルが外なら表として描画する
+            const firstLine = state.doc.lineAt(node.from);
+            const lastLine = state.doc.lineAt(Math.max(node.from, node.to - 1));
+            add(
+              firstLine.from,
+              lastLine.to,
+              Decoration.replace({
+                widget: new TableWidget(
+                  state.doc.sliceString(firstLine.from, lastLine.to)
+                ),
+                block: true,
+              }),
+              "table-widget"
+            );
+            return false; // 中の記号は処理しない
+          }
         }
         if (node.name === "HorizontalRule") {
           const line = state.doc.lineAt(node.from);
