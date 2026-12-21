@@ -113,7 +113,7 @@ export const MarkdownEditor = ({ content, filePath, onChange }: Props) => {
   return (
     <div
       ref={editorRef}
-      className="w-[90%] flex-1 min-h-0 min-w-0 overflow-y-hidden"
+      className="w-full flex-1 min-h-0 min-w-0 overflow-y-hidden"
     />
   );
 };

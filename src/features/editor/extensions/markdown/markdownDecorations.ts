@@ -314,9 +314,12 @@ const buildDecorations = (
         }
         if (node.name === "HorizontalRule") {
           const line = state.doc.lineAt(node.from);
+          const active = touchesSelection(line.from, line.to);
           addLine(
             line.from,
-            Decoration.line({ class: "cm-md-hr-line" }),
+            Decoration.line({
+              class: active ? "cm-md-hr-line cm-md-hr-active" : "cm-md-hr-line",
+            }),
             "hr-line"
           );
           return;

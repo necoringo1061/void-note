@@ -446,13 +446,21 @@
   background-color: transparent;
 }
 
-/* 本文カラム: 読みやすい幅(約720px)に中央寄せ。
-   padding で寄せるので CodeMirror の座標測定は崩れない */
+/* 本文カラム: 読みやすい幅(文字720px+左右32px)に中央寄せ。
+   padding で寄せると複数行選択が余白まで広がるので、
+   コンテンツ自体の最大幅と margin auto で寄せる */
 .cm-editor .cm-content {
   line-height: 1.8;
   letter-spacing: 0.01em;
   color: var(--text-primary);
-  padding: 36px max(32px, calc((100% - 720px) / 2)) 120px;
+  max-width: 784px;
+  margin: 0 auto;
+  padding: 36px 32px 120px;
+}
+/* 行の既定padding(左6px/右2px)の非対称をなくして文字と選択を揃える */
+.cm-editor .cm-line {
+  padding-left: 0;
+  padding-right: 0;
 }
 /* インライン数式の高さを新しい line-height に合わせる */
 .cm-editor span.cm-math-widget {
@@ -679,4 +687,13 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--primary) 60%, transparent);
   text-underline-offset: 3px;
+}
+
+/* 水平線にカーソルがあるとき: 線を消して --- を見せる */
+.cm-editor .cm-line.cm-md-hr-line.cm-md-hr-active {
+  color: var(--md-syntax);
+  background-image: none;
+}
+.cm-editor .cm-line.cm-md-hr-line.cm-md-hr-active .cm-md-syntax {
+  color: var(--md-syntax);
 }
