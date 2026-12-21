@@ -21,7 +21,7 @@ type TabsState = {
 
   closeTab: (path: string) => void;
   setActive: (path: string) => void;
-  renameTab: (path: string, name: string) => void;
+  renameTab: (oldPath: string, newPath: string, name: string) => void;
 };
 
 export const useTabsStore = create<TabsState>((set) => ({
@@ -83,14 +83,30 @@ export const useTabsStore = create<TabsState>((set) => ({
   setActive: (path) =>
     set({ activePath: path }),
 
-  // タブ名を変更
-  renameTab: (path, name) => {
+  // 名前変更に合わせてタブのパスと表示名を付け替える。
+  // フォルダの名前変更では、その中を開いているタブもまとめて追従する
+  renameTab: (oldPath, newPath, name) => {
+    const moved = (path: string): string | null => {
+      if (path === oldPath) return newPath;
+      if (path.startsWith(oldPath + "/") || path.startsWith(oldPath + "\\")) {
+        return newPath + path.slice(oldPath.length);
+      }
+      return null;
+    };
     set((state) => ({
-      tabs: state.tabs.map((tab) =>
-        tab.path === path
-          ? { ...tab, name }
-          : tab
-      ),
+      tabs: state.tabs.map((tab) => {
+        const next = moved(tab.path);
+        if (!next) return tab;
+        return {
+          ...tab,
+          path: next,
+          name: tab.path === oldPath ? name : tab.name,
+          fileType: getFileType(next),
+        };
+      }),
+      activePath: state.activePath
+        ? (moved(state.activePath) ?? state.activePath)
+        : state.activePath,
     }));
   },
 }));

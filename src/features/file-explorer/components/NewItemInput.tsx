@@ -35,6 +35,7 @@ export const NewItemInput = ({
   const reloadTree = useFileExplorerStore((s) => s.reloadTree);
 
   const openTab = useTabsStore((s) => s.openTab);
+  const renameTab = useTabsStore((s) => s.renameTab);
 
   // 表示時にフォーカスして文字を選択状態にする
   useEffect(() => {
@@ -76,18 +77,23 @@ export const NewItemInput = ({
     submitting.current = true;
     try {
       if (oldPath) {
-        // 名前変更
+        // 名前変更(開いているパスは変更前に控えておく)
+        const openedPath = useFileExplorerStore.getState().selected?.path;
         const newPath = await renameItem(oldPath, name);
-        const openedPath = useFileExplorerStore((s) => s.selected?.path);
 
-        setSelected(newPath, type);
+        // 開いているタブのパスも新しい名前に追従させる
+        // (フォルダの名前変更では中身のタブもまとめて付け替える)
+        renameTab(oldPath, newPath, name);
 
-        // 開いているファイル(またはその親フォルダ)の名前を変えた場合、パスを追従させる
         if (openedPath === oldPath) {
-          setSelected(newPath);
-          openTab(newPath, name);
-        } else if (openedPath?.startsWith(oldPath + "/") || openedPath?.startsWith(oldPath + "\\")) {
+          setSelected(newPath, type);
+        } else if (
+          openedPath?.startsWith(oldPath + "/") ||
+          openedPath?.startsWith(oldPath + "\\")
+        ) {
           setSelected(newPath + openedPath.slice(oldPath.length));
+        } else {
+          setSelected(newPath, type);
         }
       } else if (type === "file") {
         const path = await createFile(parentPath, name);
