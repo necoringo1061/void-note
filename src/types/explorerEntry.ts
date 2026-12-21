@@ -9,6 +9,7 @@ export type FileType =
   | "textFile"
   | "imageFile"
   | "pdfFile"
+  | "audioFile"
   | "unknownFile";
 
 export type FileEntry = {

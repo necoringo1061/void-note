@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import { FileText, FileType2, Music2 } from "lucide-react";
 import { useFileExplorerStore } from "@/store/fileExplorerStore";
 import { NewItemInput } from "../NewItemInput";
 import type { FileEntry } from "@/types/explorerEntry";
@@ -56,11 +56,13 @@ export const FileItem = ({ file }: Props) => {
           ${isSelected ? "bg-button-hover" : ""}
         `}
       >
-        <FileText
-          size={15}
-          strokeWidth={1.7}
-          className="shrink-0 ml-2"
-        />
+        {file.fileType === "audioFile" ? (
+          <Music2 size={15} strokeWidth={1.7} className="shrink-0 ml-2" />
+        ) : file.fileType === "pdfFile" ? (
+          <FileType2 size={15} strokeWidth={1.7} className="shrink-0 ml-2" />
+        ) : (
+          <FileText size={15} strokeWidth={1.7} className="shrink-0 ml-2" />
+        )}
 
         <span className="text-[14px] truncate">
           {file.name}

@@ -155,6 +155,7 @@ console.log("Folder Tree:", result);
               return <ImageItem key={file.path} file={file} />;
 
             case "pdfFile":
+            case "audioFile":
               return <FileItem key={file.path} file={file} />;
 
             case "unknownFile":

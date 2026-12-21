@@ -29,6 +29,15 @@ export const getFileType = (fileName: string): FileType => {
     case "pdf":
       return "pdfFile";
 
+    case "mp3":
+    case "wav":
+    case "ogg":
+    case "m4a":
+    case "aac":
+    case "flac":
+    case "opus":
+      return "audioFile";
+
     default:
       return "unknownFile";
   }
