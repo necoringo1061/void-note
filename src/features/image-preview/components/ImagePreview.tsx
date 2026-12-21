@@ -1,6 +1,6 @@
 
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
   path: string;
@@ -10,11 +10,6 @@ export const ImagePreview = ({ path }: Props) => {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
 
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-
-  const dragStart = useRef({ x: 0, y: 0 });
-  const positionStart = useRef({ x: 0, y: 0 });
 
   // 画像読み込み
   useEffect(() => {
@@ -44,7 +39,6 @@ export const ImagePreview = ({ path }: Props) => {
 
     setImageUrl(null);
     setScale(1);
-    setPosition({ x: 0, y: 0 });
 
     loadImage();
 
@@ -64,39 +58,9 @@ export const ImagePreview = ({ path }: Props) => {
     });
   };
 
-  // ドラッグ開始
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
-
-    setIsDragging(true);
-
-    dragStart.current = {
-      x: e.clientX,
-      y: e.clientY,
-    };
-
-    positionStart.current = position;
-  };
-
-  // ドラッグ移動
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-
-    setPosition({
-      x: positionStart.current.x + e.clientX - dragStart.current.x,
-      y: positionStart.current.y + e.clientY - dragStart.current.y,
-    });
-  };
-
-  // ドラッグ終了
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  // 倍率リセット
+  // 倍率リセット(画像は中央固定。ドラッグ移動は廃止)
   const resetZoom = () => {
     setScale(1);
-    setPosition({ x: 0, y: 0 });
   };
 
   if (!imageUrl) {
@@ -107,9 +71,6 @@ export const ImagePreview = ({ path }: Props) => {
     <div
       className="flex-1 min-h-0 w-full flex flex-col overflow-hidden"
       onWheel={handleWheel}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
     >
       {/* Toolbar */}
       <div className="flex items-center justify-center gap-3 p-2 border-b border-border">
@@ -133,11 +94,7 @@ export const ImagePreview = ({ path }: Props) => {
       {/* Image Area */}
       <div
         className="flex-1 min-h-0 flex items-center justify-center overflow-hidden"
-        onMouseDown={handleMouseDown}
         onDoubleClick={resetZoom}
-        style={{
-          cursor: isDragging ? "grabbing" : "grab",
-        }}
       >
         <img
           src={imageUrl}
@@ -145,7 +102,7 @@ export const ImagePreview = ({ path }: Props) => {
           draggable={false}
           className="max-w-full max-h-full object-contain select-none"
           style={{
-            transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
+            transform: `scale(${scale})`,
             transformOrigin: "center",
           }}
         />

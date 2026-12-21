@@ -73,6 +73,23 @@ const buildDecorations = (
     decos.push(deco.range(pos));
   };
 
+  // 範囲内の全行に同じ line decoration を付ける(引用・コードブロック等)
+  const addLineRange = (
+    from: number,
+    to: number,
+    className: string,
+    tag: string
+  ) => {
+    let line = state.doc.lineAt(from);
+    const last = state.doc.lineAt(Math.max(from, to - 1)).number;
+    while (line.number <= last) {
+      addLine(line.from, Decoration.line({ class: className }), tag);
+      if (line.number >= state.doc.lines) break;
+      line = state.doc.line(line.number + 1);
+    }
+  };
+
+
   // 表示範囲だけを走査(パフォーマンス対策)
   for (const { from, to } of view.visibleRanges) {
     syntaxTree(state).iterate({
@@ -87,6 +104,28 @@ const buildDecorations = (
             line.from,
             Decoration.line({ class: `cm-heading-${heading[1]}` }),
             "heading"
+          );
+          return;
+        }
+
+        // 引用・コードブロック・表: 行全体に面の装飾を付ける
+        if (node.name === "Blockquote") {
+          addLineRange(node.from, node.to, "cm-md-quote-line", "quote-line");
+          // 中の QuoteMark の非表示処理は続ける
+        }
+        if (node.name === "FencedCode" || node.name === "CodeBlock") {
+          addLineRange(node.from, node.to, "cm-md-codeblock-line", "code-line");
+          return false; // コードの中身は記号として扱わない
+        }
+        if (node.name === "Table") {
+          addLineRange(node.from, node.to, "cm-md-table-line", "table-line");
+        }
+        if (node.name === "HorizontalRule") {
+          const line = state.doc.lineAt(node.from);
+          addLine(
+            line.from,
+            Decoration.line({ class: "cm-md-hr-line" }),
+            "hr-line"
           );
           return;
         }

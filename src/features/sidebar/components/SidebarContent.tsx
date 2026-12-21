@@ -7,11 +7,13 @@ import { useTabsStore } from "@/store/tabsStore";
 type Props = {
   activeItem: NavigationItem;
   width: number;
+  outlineContent: string | null;
 };
 
 export const SidebarContent = ({
   activeItem,
   width,
+  outlineContent,
 }: Props) => {
   const isTabsVisible = useTabsStore((s) => s.isTabsVisible);
 
@@ -30,7 +32,7 @@ export const SidebarContent = ({
         )}
 
         {activeItem === "outline" && (
-          <Outline />
+          <Outline content={outlineContent} />
         )}
       </div>
 

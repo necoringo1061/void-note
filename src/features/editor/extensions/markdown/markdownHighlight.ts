@@ -44,6 +44,7 @@ export const markdownHighlight = syntaxHighlighting(
     { tag: tags.heading3 /* class: "cm-md-h3" */ },
     { tag: tags.heading4 /* class: "cm-md-h4" */ },
     { tag: tags.heading5 /* class: "cm-md-h5" */ },
+    { tag: tags.heading6 /* class: "cm-md-h6" */ },
 
     // bold text (**text**)
     { tag: tags.strong, class: "cm-md-strong" },
@@ -52,7 +53,7 @@ export const markdownHighlight = syntaxHighlighting(
     { tag: tags.emphasis, class: "cm-md-em" },
 
     // strikethrough (~~text~~)
-    // { tag: tags.strikethrough, class: "cm-md-strike" },
+    { tag: tags.strikethrough, class: "cm-md-strike" },
 
     // highlight (==text==)
     { tag: highlightTag, class: "cm-md-highlight" },

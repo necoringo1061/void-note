@@ -5,7 +5,6 @@ export type TabItem = {
   path: string;
   name: string;
   fileType: FileType;
-  url?: string;
 };
 
 type TabsState = {
@@ -34,29 +33,8 @@ export const useTabsStore = create<TabsState>((set) => ({
     set({ isTabsVisible: visible }),
 
   // タブを開く
-  openTab: (path, name, type = "file") => {
+  openTab: (path, name) => {
     set((state) => {
-
-      // ブラウザタブ
-      if (type === "browser") {
-        const id = `browser-${crypto.randomUUID()}`;
-
-        return {
-          tabs: [
-            ...state.tabs,
-            {
-              path: id,
-              name,
-              type,
-              fileType: null,
-              url: path,
-            },
-          ],
-          activePath: id,
-        };
-      }
-
-      // ファイルタブ
       const exists = state.tabs.some(
         (tab) => tab.path === path
       );
@@ -69,7 +47,6 @@ export const useTabsStore = create<TabsState>((set) => ({
               {
                 path,
                 name,
-                type,
                 fileType: getFileType(path),
               },
             ],

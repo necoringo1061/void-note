@@ -60,7 +60,7 @@
 /* 選択範囲 */
 .cm-editor .cm-selectionBackground,
 .cm-editor.cm-focused .cm-selectionBackground {
-  background: rgba(100, 150, 255, 0.3) !important;
+  background: rgba(227, 79, 208, 0.28) !important;
 }
 
 /* 本文: 日本語の長文向けに行間と字間を広げる */
@@ -89,8 +89,8 @@
   top: calc(var(--pt) - 6px);
   width: 16px;
   height: 16px;
-  border-top: 2px solid var(--primary);
-  border-left: 2px solid var(--primary);
+  border-top: 2px solid var(--accent-rose);
+  border-left: 2px solid var(--accent-rose);
   pointer-events: none;
 }
 
@@ -156,7 +156,7 @@
   top: calc(var(--pt) + 0.25em); /* 行の高さ 1.5em の中で棒(1em)を中央に置く */
   width: 3px;
   height: 1em;
-  background: linear-gradient(to bottom, var(--primary), #536174);
+  background: linear-gradient(to bottom, var(--primary), var(--accent-violet));
   border-radius: 2px;
   pointer-events: none;
 }
@@ -218,12 +218,14 @@
 }
 
 :root {
-  --md-strong: #749ad1;
-  --md-em: #667da0;
-  --md-code-background: #3a475c;
-  --md-code: #98bdf0;
-  --md-syntax: #526c94;
-  --md-quote: var(--md-em);
+  --md-strong: #ff7ad9;
+  --md-em: #c99be8;
+  --md-code-background: #2e1a42;
+  --md-code: #f0a6e8;
+  --md-syntax: #7d4f96;
+  --md-quote: #c9a9d4;
+  --md-link: #ff8ac2;
+  --md-highlight-background: rgba(227, 79, 208, 0.32);
 }
 
 /* 表示中のMarkdown記号は控えめに */
@@ -320,4 +322,109 @@
 }
 .cm-editor span.cm-math-widget.cm-math-tall .katex {
   line-height: 1.2;
+}
+/* ============================================================
+   赤紫テーマ追加装飾
+   注意: CodeMirror は margin を行の高さ測定に含めないため、
+   余白は必ず padding / box-shadow / background で表現する。
+   本文の line-height(1.9) と数式ウィジェットの高さ対策は
+   上の定義のまま変更しない。
+   ============================================================ */
+
+/* H6: 小さいドット + 字間広め */
+.cm-editor .cm-line.cm-heading-6 {
+  --pt: 20px;
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  padding: var(--pt) 0 4px 20px;
+}
+.cm-editor .cm-line.cm-heading-6::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: calc(var(--pt) + 0.8em);
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  background: var(--accent-violet);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* 打ち消し */
+.cm-editor .cm-md-strike {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--primary) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+}
+
+/* ==ハイライト== (横 margin は使わず padding) */
+.cm-editor .cm-md-highlight {
+  background-color: var(--md-highlight-background);
+  color: var(--text-primary);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+/* リンク: 下線は text-decoration なので行の高さに影響しない */
+.cm-editor .cm-md-link {
+  color: var(--md-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.cm-editor .cm-md-url {
+  color: var(--md-syntax);
+  font-size: 0.92em;
+}
+
+/* 引用ブロック: 左の光るバー(box-shadow) + 薄い面。
+   padding-left は行の測定に含まれるので座標はずれない */
+.cm-editor .cm-line.cm-md-quote-line {
+  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--primary);
+  padding-left: 16px;
+}
+
+/* コードブロック: 面 + 等幅。font-size を少し下げても
+   line-height は比率(1.9)のままなので行間は崩れない */
+.cm-editor .cm-line.cm-md-codeblock-line {
+  background-color: color-mix(in srgb, var(--accent-violet) 9%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent-violet) 55%, transparent);
+  padding-left: 16px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 14.5px;
+  letter-spacing: 0;
+}
+
+/* 水平線: 文字は薄く、行の中央にグラデーション線を引く。
+   background なので高さ測定に影響しない */
+.cm-editor .cm-line.cm-md-hr-line {
+  color: transparent;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--primary) 25%,
+    var(--accent-violet) 75%,
+    transparent
+  );
+  background-size: 100% 1px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.cm-editor .cm-line.cm-md-hr-line .cm-md-syntax {
+  color: transparent;
+}
+
+/* 表(GFM): 等幅寄せで桁を揃えやすく、区切り記号を薄く */
+.cm-editor .cm-line.cm-md-table-line {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 14.5px;
+  letter-spacing: 0;
 }

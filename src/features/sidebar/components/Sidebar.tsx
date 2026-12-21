@@ -8,6 +8,7 @@ type Props = {
   isOpen: boolean;
   onOpen: () => void;
   onClose: () => void;
+  outlineContent: string | null;
 }
 
 export const Sidebar = ({
@@ -15,6 +16,7 @@ export const Sidebar = ({
   isOpen,
   onOpen,
   onClose,
+  outlineContent,
 }: Props) => {
 
   const [activeNavigationItem, setActiveNavigationItem] =
@@ -32,6 +34,7 @@ export const Sidebar = ({
       <SidebarContent
         activeItem={activeNavigationItem}
         width={sidebarViewWidth}
+        outlineContent={outlineContent}
       />
     </aside>
   );

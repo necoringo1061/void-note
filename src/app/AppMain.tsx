@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Sidebar } from "../features/sidebar/components/Sidebar";
 import { MarkdownEditor } from "@/features/editor/components/MarkdownEditor";
-import { VideoContainer } from "@/features/video-preview/components/VideoContainer";
 
 import { ImagePreview } from "@/features/image-preview/components/ImagePreview";
 import { AudioPreview } from "@/features/audio-preview/components/AudioPreview";
@@ -36,79 +35,15 @@ export const AppMain = () => {
 
 
   // ==============================
-  // Sidebar
+  // Sidebar(固定幅。ドラッグでの幅変更は廃止し、開閉だけ)
   // ==============================
 
-  const [sidebarViewWidth, setSidebarViewWidth] =
-    useState(200);
+  const SIDEBAR_WIDTH = 240;
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const sidebarViewWidth = isSidebarOpen ? SIDEBAR_WIDTH : 0;
 
-  const isResizing = useRef(false);
-  const startX = useRef(0);
-  const startWidth = useRef(0);
-
-  // 閉じる前の幅を記憶
-  const lastWidth = useRef(200);
-
-  useEffect(() => {
-    if (sidebarViewWidth > 0) {
-      lastWidth.current = sidebarViewWidth;
-    }
-  }, [sidebarViewWidth]);
-
-  const openSidebar = () => {
-    setSidebarViewWidth(lastWidth.current);
-  };
-
-  const closeSidebar = () => {
-    setSidebarViewWidth(0);
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault();
-
-    isResizing.current = true;
-    startX.current = e.clientX;
-    startWidth.current = sidebarViewWidth;
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isResizing.current) return;
-
-      const diff = e.clientX - startX.current;
-      const newWidth = startWidth.current + diff;
-
-      setSidebarViewWidth(
-        Math.min(500, Math.max(180, newWidth))
-      );
-    };
-
-    const handleMouseUp = () => {
-      isResizing.current = false;
-    };
-
-    window.addEventListener(
-      "mousemove",
-      handleMouseMove
-    );
-
-    window.addEventListener(
-      "mouseup",
-      handleMouseUp
-    );
-
-    return () => {
-      window.removeEventListener(
-        "mousemove",
-        handleMouseMove
-      );
-
-      window.removeEventListener(
-        "mouseup",
-        handleMouseUp
-      );
-    };
-  }, []);
+  const openSidebar = () => setIsSidebarOpen(true);
+  const closeSidebar = () => setIsSidebarOpen(false);
 
 
   // ==============================
@@ -253,7 +188,7 @@ export const AppMain = () => {
   return (
     <main className="
       flex-1 min-h-0 min-w-0
-      bg-background flex
+      bg-background flex gap-1
       px-1 pt-0.5 pb-1
       select-none overflow-hidden
     ">
@@ -268,20 +203,19 @@ export const AppMain = () => {
       ">
         <Sidebar
           sidebarViewWidth={sidebarViewWidth}
-          isOpen={sidebarViewWidth > 0}
+          isOpen={isSidebarOpen}
           onOpen={openSidebar}
           onClose={closeSidebar}
+          outlineContent={
+            selectedFileType === "textFile" &&
+            activePath !== null &&
+            /\.(md|markdown)$/i.test(activePath)
+              ? content
+              : null
+          }
         />
       </div>
 
-      {/* Sidebar Resize */}
-      <div
-        className="
-          w-2 shrink-0
-          cursor-e-resize rounded-full
-        "
-        onMouseDown={handleMouseDown}
-      />
 
       {/* Content Area */}
       <div className="
@@ -293,8 +227,6 @@ export const AppMain = () => {
         overflow-hidden
         bg-surface
       ">
-
-        <VideoContainer />
 
           <>
             {activePath &&
@@ -322,6 +254,7 @@ export const AppMain = () => {
 
                 {(
                   selectedFileType === "pdfFile" ||
+                  selectedFileType === "videoFile" ||
                   selectedFileType === "unknownFile"
                 ) && (
                   <div className="flex-1 flex items-center justify-center text-text-muted">

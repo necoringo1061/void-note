@@ -1,90 +1,76 @@
 @import "tailwindcss";
 
-
+/* ============================================================
+   VOID Note theme: black plum x red-purple (magenta / violet)
+   旧テーマ(濃紺x水色)からの刷新。変数名は従来のままなので
+   コンポーネント側のクラスは変更不要。
+   ============================================================ */
 :root {
-
-  --background: #151923;
-  --surface: #1B202C;
-  --menu: #282F3D;
-
-
-  --button-hover: #292F3D;
-  --button-active: #343E50;
-
-  /* text */
-  --text-primary: #DDE1E9;
-  --text-muted: #55657c;
-
-
-
-  /* ===== Accent ===== */
-  --primary: #75A9E6;
-  --primary-hover: #8AB8ED;
-  --primary-active: #5E91D0;
-  --primary-disabled: #465E7B;
-
   /* ===== Background ===== */
-  
-  --button-hover: #3e4b63;
-  --danger: #d66a6a;
-  --border: #637997;
-  
+  --background: #120a16;   /* ほぼ黒のプラム */
+  --surface: #1a1022;
+  --sidebar: #170e20;
+  --menu: #251631;
 
-  --button-muted-hover: #353d4b;
+  --surface-hover: #2a1a3a;
+  --surface-active: #37204c;
 
-  --text-title: #b8b9f0;
-  
-
-  --border-muted: #516179;
-
-  
-
-
-
-  --sidebar: #252C37;
-  
-  --surface-hover: #394557;
-  --surface-active: #424F63;
+  /* ===== Accent (red-purple) ===== */
+  --primary: #e34fd0;          /* 赤紫 */
+  --primary-hover: #f06fe0;
+  --primary-active: #c233b4;
+  --primary-disabled: #5c3358;
+  --accent-violet: #9b5cff;    /* グラデーションの相方 */
+  --accent-rose: #ff4d8d;
 
   /* ===== Button ===== */
-  --button-primary: #75A9E6;
-  --button-primary-hover: #8AB8ED;
-  --button-primary-active: #5E91D0;
+  --button-hover: #2e1c42;
+  --button-active: #3d2560;
+  --button-muted-hover: #261638;
 
-  --button-secondary: #394557;
-  --button-secondary-hover: #46546A;
-  --button-secondary-active: #303B4C;
+  --button-primary: #e34fd0;
+  --button-primary-hover: #f06fe0;
+  --button-primary-active: #c233b4;
 
-  --button-ghost-hover: #394557;
-  --button-ghost-active: #424F63;
+  --button-secondary: #2a1a3a;
+  --button-secondary-hover: #37204c;
+  --button-secondary-active: #211230;
+
+  --button-ghost-hover: #2a1a3a;
+  --button-ghost-active: #37204c;
+
+  /* レールのトグルが参照する変数(旧テーマでは未定義だった) */
+  --toggle-button-active: #3d2560;
 
   /* ===== Text ===== */
-  
-  --text-secondary: #A5AFBF;
-  
-  --text-disabled: #8ea1bb;
-  --text-on-primary: #1D2938;
+  --text-title: #f3c6ec;
+  --text-primary: #f2e7f5;
+  --text-secondary: #c9a9d4;
+  --text-muted: #8d6f9c;
+  --text-disabled: #a98bb8;
+  --text-on-primary: #2a0a26;
 
   /* ===== Border ===== */
-  
-  --border-hover: #526176;
-  --border-focus: #75A9E6;
+  --border: #4a2c63;
+  --border-muted: #38204d;
+  --border-hover: #5d3a7d;
+  --border-focus: #e34fd0;
 
   /* ===== Input ===== */
-  --input-background: #252C37;
-  --input-hover: #303947;
-  --input-focus: #303947;
-  --input-placeholder: #737F91;
+  --input-background: #1d1229;
+  --input-hover: #251736;
+  --input-focus: #251736;
+  --input-placeholder: #7d5f8f;
 
   /* ===== Scrollbar ===== */
-  --scrollbar: #465164;
-  --scrollbar-hover: #5A6A82;
+  --scrollbar: #452a5e;
+  --scrollbar-hover: #5d3a7d;
 
   /* ===== Status ===== */
-  --success: #79B89A;
-  --warning: #D9AD70;
-  
-  --info: #75A9E6;
+  --success: #6fd3a7;
+  --warning: #e8b26a;
+  --danger: #ff5d73;
+  --info: #e34fd0;
 }
 
 .navigation-button.active {
@@ -95,21 +81,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
-
-
-  /* button */
-  --color-button-hover: var(--button-hover);
-  --color-button-active: var(--button-active);
-
-
-
-
-
-
-
+  --color-sidebar: var(--sidebar);
   --color-menu: var(--menu);
-  --color-button-muted-hover: var(--button-muted-hover);
-  --color-border-muted: var(--border-muted);
 
   /* Accent */
   --color-primary: var(--primary);
@@ -117,22 +90,18 @@
   --color-primary-active: var(--primary-active);
   --color-primary-disabled: var(--primary-disabled);
 
-  /* Background */
-  --color-background: var(--background);
-  --color-sidebar: var(--sidebar);
+  /* Background / Button */
   --color-button-hover: var(--button-hover);
+  --color-button-active: var(--button-active);
+  --color-button-muted-hover: var(--button-muted-hover);
   --color-surface-hover: var(--surface-hover);
   --color-surface-active: var(--surface-active);
-
-  /* Button */
   --color-button-primary: var(--button-primary);
   --color-button-primary-hover: var(--button-primary-hover);
   --color-button-primary-active: var(--button-primary-active);
-
   --color-button-secondary: var(--button-secondary);
   --color-button-secondary-hover: var(--button-secondary-hover);
   --color-button-secondary-active: var(--button-secondary-active);
-
   --color-button-ghost-hover: var(--button-ghost-hover);
   --color-button-ghost-active: var(--button-ghost-active);
 
@@ -146,6 +115,7 @@
 
   /* Border */
   --color-border: var(--border);
+  --color-border-muted: var(--border-muted);
   --color-border-hover: var(--border-hover);
   --color-border-focus: var(--border-focus);
 
@@ -169,7 +139,7 @@
 /* Scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 /* Chrome / Edge */
@@ -183,20 +153,15 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--scrollbar);
   border-radius: 999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--scrollbar-hover);
 }
 
-
-
-
-
-
-
+/* 数式(表示用クラス。行の高さ対策は editor.css 側) */
 .math-display {
   display: block;
   width: 100%;
@@ -218,4 +183,3 @@
   border-left-color: var(--primary);
   border-left-width: 2px;
 }
-

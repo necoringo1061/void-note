@@ -9,6 +9,7 @@ import { markdownDecorations } from "../extensions/markdown/markdownDecorations"
 import { imagePasteExtension } from "../extensions/markdown/widgets/imagePaste";
 import { mathField, MathParser } from "../extensions/math/mathExtension";
 import "../styles/editor.css";
+import { useEditorStore } from "@/store/editorStore";
 
 type Props = {
   content: string;
@@ -57,6 +58,12 @@ export const MarkdownEditor = ({ content, filePath, onChange }: Props) => {
           if (update.docChanged) {
             onChangeRef.current(update.state.doc.toString());
           }
+          if (update.selectionSet || update.docChanged) {
+            const head = update.state.selection.main.head;
+            useEditorStore
+              .getState()
+              .setCursorLine(update.state.doc.lineAt(head).number);
+          }
         }),
       ],
     });
@@ -70,8 +77,11 @@ export const MarkdownEditor = ({ content, filePath, onChange }: Props) => {
       parent: editorRef.current,
     });
     viewRef.current = view;
+    // アウトラインからのジャンプ用に登録
+    useEditorStore.getState().registerView(view);
 
     return () => {
+      useEditorStore.getState().registerView(null);
       view.destroy();
       viewRef.current = null;
     };
