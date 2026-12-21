@@ -42,6 +42,41 @@ class BulletWidget extends WidgetType {
 const bulletDecoration = Decoration.replace({ widget: new BulletWidget() });
 
 
+
+/* ---------- コードブロックの言語/ファイル名ラベル ---------- */
+
+// ```ts title="src/foo.ts" / ```python:main.py / ```js などを
+// 「src/foo.ts · ts」「main.py · python」「js」のような表示にする
+const codeInfoLabel = (info: string): string => {
+  const t = info.trim();
+  if (!t) return "";
+  const title = /(?:title|filename)=["']([^"']+)["']/.exec(t)?.[1];
+  const first = t.split(/\s+/)[0];
+  const colon = first.indexOf(":");
+  const lang = colon >= 0 ? first.slice(0, colon) : first;
+  const file = title ?? (colon >= 0 ? first.slice(colon + 1) : undefined);
+  if (file && lang && file !== lang) return `${file} · ${lang}`;
+  return file ?? t;
+};
+
+class CodeLabelWidget extends WidgetType {
+  constructor(readonly label: string) {
+    super();
+  }
+  eq(other: CodeLabelWidget) {
+    return other.label === this.label;
+  }
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = "cm-md-codeblock-lang";
+    span.textContent = this.label;
+    return span;
+  }
+  ignoreEvent() {
+    return false;
+  }
+}
+
 /* ---------- 表ウィジェット ---------- */
 
 // "| a | b |" をセルの配列にする(\| はエスケープとして残す)
@@ -289,9 +324,17 @@ const buildDecorations = (
           // パネルの角丸のため、最初と最後の行に印を付ける
           const first = state.doc.lineAt(node.from).number;
           const last = state.doc.lineAt(Math.max(node.from, node.to - 1)).number;
-          // カーソルがブロックの外なら ``` の行を隠す(編集中は見せる)
+          // カーソルがブロックの外なら ``` を隠す(編集中は見せる)。
+          // 言語やファイル名の指定があるときは、パネル上部のラベルとして残す
           const active = touchesSelection(node.from, node.to);
           const isFence = (text: string) => /^\s*(```+|~~~+)/.test(text);
+          const infoNode =
+            node.name === "FencedCode"
+              ? node.node.getChild("CodeInfo")
+              : null;
+          const label = infoNode
+            ? codeInfoLabel(state.doc.sliceString(infoNode.from, infoNode.to))
+            : "";
           for (let n = first; n <= last; n++) {
             const line = state.doc.line(n);
             let cls = "cm-md-codeblock-line";
@@ -303,7 +346,22 @@ const buildDecorations = (
               isFence(line.text);
             if (fenceLine) {
               cls += " cm-md-codeblock-fence";
-              if (!active) add(line.from, line.to, hideDecoration, "hide-fence");
+              if (!active) {
+                if (n === first && label && infoNode) {
+                  // ``` だけ隠して、指定をラベルとして表示する
+                  add(line.from, infoNode.from, hideDecoration, "hide-fence");
+                  add(
+                    infoNode.from,
+                    line.to,
+                    Decoration.replace({
+                      widget: new CodeLabelWidget(label),
+                    }),
+                    "code-label"
+                  );
+                } else {
+                  add(line.from, line.to, hideDecoration, "hide-fence");
+                }
+              }
             }
             addLine(line.from, Decoration.line({ class: cls }), "code-line");
           }

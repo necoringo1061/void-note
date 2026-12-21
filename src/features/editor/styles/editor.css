@@ -704,3 +704,11 @@
 .cm-editor .cm-line.cm-md-hr-line.cm-md-hr-active .cm-md-syntax {
   color: var(--md-syntax);
 }
+
+/* コードブロック上部の言語/ファイル名ラベル */
+.cm-editor .cm-md-codeblock-lang {
+  color: var(--text-muted);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}

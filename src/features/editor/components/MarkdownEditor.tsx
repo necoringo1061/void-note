@@ -4,6 +4,7 @@ import { EditorView, keymap, drawSelection } from "@codemirror/view";
 import { history, historyKeymap, defaultKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
+import { LanguageDescription } from "@codemirror/language";
 import { GFM } from "@lezer/markdown";
 import { markdownTheme, markdownHighlight, HighlightExtension } from "@/features/editor/extensions/markdown";
 import {
@@ -50,8 +51,14 @@ export const MarkdownEditor = ({ content, filePath, onChange }: Props) => {
       extensions: [
         markdown({
           extensions: [GFM, HighlightExtension, MathParser],
-          // ```js などのコードブロックを言語ごとに色付けする
-          codeLanguages: languages,
+          // ```js などのコードブロックを言語ごとに色付けする。
+          // ```python:main.py のようなファイル名付き指定でも言語部分で判定する
+          codeLanguages: (info: string) =>
+            LanguageDescription.matchLanguageName(
+              languages,
+              info.split(":")[0],
+              true
+            ),
         }),
         history(),
         drawSelection(), // ウィジェットがあってもカーソル・選択を正しく描画する
