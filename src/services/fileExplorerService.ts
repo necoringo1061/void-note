@@ -27,6 +27,9 @@ export const deleteEntry = (path: string) => {
 export const renameItem = (oldPath: string, newName: string): Promise<string> =>
   invoke<string>("rename_item", { oldPath, newName });
 
+export const moveEntry = (oldPath: string, destDir: string): Promise<string> =>
+  invoke<string>("move_entry", { oldPath, destDir });
+
 import { join } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
 

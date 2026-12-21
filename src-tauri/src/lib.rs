@@ -26,6 +26,7 @@ pub fn run() {
             commands::file_explorer::create_folder,
             commands::file_explorer::delete_entry,
             commands::file_explorer::rename_item,
+            commands::file_explorer::move_entry,
 
             // Editor
             commands::editor::read_text_file,

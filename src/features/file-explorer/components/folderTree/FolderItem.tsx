@@ -1,11 +1,12 @@
 import { ChevronDown, ChevronRight, Folder as FolderIcon } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import type { FolderEntry } from "@/types/explorerEntry";
 
 import { FileItem } from "./FileItem";
 import { NewItemInput } from "../NewItemInput";
 import { useFileExplorerStore } from "@/store/fileExplorerStore";
+import { startDrag, endDrag, canDropOn, dropOn } from "../../utils/dragMove";
 
 type Props = {
   folder: FolderEntry;
@@ -13,6 +14,8 @@ type Props = {
 
 export const FolderItem = ({ folder }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isDropTarget, setIsDropTarget] = useState(false);
+  const openTimer = useRef<number | null>(null);
   
   const isSelected = useFileExplorerStore((s) => s.selected?.path === folder.path);
   
@@ -44,6 +47,44 @@ export const FolderItem = ({ folder }: Props) => {
 
       {/* Folder */}
       <button
+        draggable
+        onDragStart={(e) => {
+          startDrag({ path: folder.path, name: folder.name, type: "folder" });
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", folder.path);
+        }}
+        onDragEnd={() => {
+          endDrag();
+          setIsDropTarget(false);
+        }}
+        onDragOver={(e) => {
+          if (!canDropOn(folder.path)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = "move";
+          setIsDropTarget(true);
+          // 少し重ねたらフォルダを開いて中へ落とせるようにする
+          if (!isOpen && openTimer.current === null) {
+            openTimer.current = window.setTimeout(() => {
+              setIsOpen(true);
+              openTimer.current = null;
+            }, 600);
+          }
+        }}
+        onDragLeave={() => {
+          setIsDropTarget(false);
+          if (openTimer.current !== null) {
+            clearTimeout(openTimer.current);
+            openTimer.current = null;
+          }
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDropTarget(false);
+          setIsOpen(true);
+          void dropOn(folder.path);
+        }}
         onDoubleClick={() => {
           startRenaming(folder.path, "folder");
         }}
@@ -58,6 +99,7 @@ export const FolderItem = ({ folder }: Props) => {
           text-text-primary text-left
           px-0.5
           ${isSelected ? "bg-button-hover" : ""}
+          ${isDropTarget ? "bg-button-hover outline outline-1 outline-primary" : ""}
         `}
       >
         {isOpen ? (

@@ -3,6 +3,7 @@ import { useFileExplorerStore } from "@/store/fileExplorerStore";
 import { NewItemInput } from "../NewItemInput";
 import type { FileEntry } from "@/types/explorerEntry";
 import { useTabsStore } from "@/store/tabsStore";
+import { startDrag, endDrag } from "../../utils/dragMove";
 
 type Props = {
   file: FileEntry;
@@ -31,6 +32,13 @@ export const ImageItem = ({ file }: Props) => {
   return (
     <div className="min-w-0">
       <button
+        draggable
+        onDragStart={(e) => {
+          startDrag({ path: file.path, name: file.name, type: "file" });
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", file.path);
+        }}
+        onDragEnd={endDrag}
         onDoubleClick={() => {
           startRenaming(file.path, "file");
         }}

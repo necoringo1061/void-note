@@ -12,6 +12,7 @@ import { useTabsStore } from "@/store/tabsStore";
 import { NewItemInput } from "../NewItemInput";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { ImageItem } from "./ImageItem";
+import { canDropOn, dropOn } from "../../utils/dragMove";
 
 export const FolderTree = () => {
   const [items, setItems] = useState<ExplorerEntry[]>([]);
@@ -122,6 +123,18 @@ console.log("Folder Tree:", result);
       className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar py-1"
       onClick={handleBackgroundClick}
       onKeyDown={handleKeyDown}
+      onDragOver={(e) => {
+        // 空きスペースに重ねたときだけルートへの移動として受ける
+        if (e.target !== e.currentTarget || !vaultPath) return;
+        if (!canDropOn(vaultPath)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      }}
+      onDrop={(e) => {
+        if (e.target !== e.currentTarget || !vaultPath) return;
+        e.preventDefault();
+        void dropOn(vaultPath);
+      }}
     >
       {/* Folders */}
       {items

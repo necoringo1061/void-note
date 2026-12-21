@@ -132,3 +132,43 @@ pub fn rename_item(
 
     Ok(new.to_string_lossy().into_owned())
 }
+// ==============================
+// Move Item (ドラッグ&ドロップ)
+// ==============================
+
+#[tauri::command]
+pub fn move_entry(
+    old_path: String,
+    dest_dir: String,
+) -> Result<String, String> {
+    let old = PathBuf::from(&old_path);
+    let dest = PathBuf::from(&dest_dir);
+
+    let name = old
+        .file_name()
+        .ok_or("項目名が取得できません")?;
+
+    if !dest.is_dir() {
+        return Err("移動先がフォルダではありません".into());
+    }
+
+    // 自分自身や自分の子孫の中へは移動できない
+    if dest == old || dest.starts_with(&old) {
+        return Err("フォルダを自分の中へは移動できません".into());
+    }
+
+    // すでにそのフォルダの中にあるなら何もしない
+    if old.parent() == Some(dest.as_path()) {
+        return Ok(old.to_string_lossy().into_owned());
+    }
+
+    let new = dest.join(name);
+    if new.exists() {
+        return Err("移動先に同じ名前の項目があります".into());
+    }
+
+    fs::rename(&old, &new)
+        .map_err(|e| format!("移動に失敗しました: {e}"))?;
+
+    Ok(new.to_string_lossy().into_owned())
+}
