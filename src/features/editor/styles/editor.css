@@ -450,10 +450,11 @@
    padding で寄せると複数行選択が余白まで広がるので、
    コンテンツ自体の最大幅と margin auto で寄せる */
 .cm-editor .cm-content {
-  line-height: 1.8;
+  font-size: var(--editor-font-size, 16px);
+  line-height: var(--editor-line-height, 1.8);
   letter-spacing: 0.01em;
   color: var(--text-primary);
-  max-width: 784px;
+  max-width: calc(var(--editor-content-width, 720px) + 64px);
   margin: 0 auto;
   padding: 36px 32px 120px;
 }
@@ -464,8 +465,8 @@
 }
 /* インライン数式の高さを新しい line-height に合わせる */
 .cm-editor span.cm-math-widget {
-  height: 1.8em;
-  line-height: 1.8;
+  height: calc(var(--editor-line-height, 1.8) * 1em);
+  line-height: var(--editor-line-height, 1.8);
 }
 
 /* 見出し共通: マーカーや面は付けず、白に近い文字と余白だけ */

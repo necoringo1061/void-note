@@ -1,4 +1,5 @@
 export type NavigationItem =
   | "folder"
   | "outline"
-  | "tabs";
+  | "tabs"
+  | "settings";

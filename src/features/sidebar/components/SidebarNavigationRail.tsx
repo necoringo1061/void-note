@@ -2,7 +2,6 @@ import { Folders, Summary, PanelTop, Settings } from "lucide-react";
 import { NavigationItem } from "../types/types";
 import { useTabsStore } from "@/store/tabsStore";
 import { ToggleButton } from "@/components/ToggleButton";
-import { Button } from "@/components/Button";
 
 type Props = {
   activeItem: NavigationItem;
@@ -79,12 +78,14 @@ export const SidebarNavigationRail = ({
         </li>
 
         <li className="mt-auto">
-          <Button
+          <ToggleButton
+            onClick={() => handleClick("settings")}
+            isActive={isActive("settings")}
             className="w-8 h-8"
-            tooltip="settings"
+            tooltip="Settings"
           >
             <Settings size={24} strokeWidth={1.7} />
-          </Button>
+          </ToggleButton>
         </li>
       </ul>
     </nav>

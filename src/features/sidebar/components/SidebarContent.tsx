@@ -2,6 +2,7 @@ import { NavigationItem } from "../types/types";
 import { FileExplorer } from "@/features/file-explorer/components/FileExplorer";
 import { Outline } from "@/features/outline/components/Outline";
 import { Tabs } from "@/features/tabs/Tabs";
+import { SettingsPanel } from "@/features/settings/components/SettingsPanel";
 import { useTabsStore } from "@/store/tabsStore";
 
 type Props = {
@@ -33,6 +34,10 @@ export const SidebarContent = ({
 
         {activeItem === "outline" && (
           <Outline content={outlineContent} />
+        )}
+
+        {activeItem === "settings" && (
+          <SettingsPanel />
         )}
       </div>
 

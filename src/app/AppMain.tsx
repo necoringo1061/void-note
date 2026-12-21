@@ -16,6 +16,7 @@ import { loadVaultPath } from "@/services/vaultStorage";
 
 import { useFileExplorerStore } from "@/store/fileExplorerStore";
 import { useTabsStore } from "@/store/tabsStore";
+import { useSettingsStore } from "@/store/settingsStore";
 
 export const AppMain = () => {
 
@@ -169,7 +170,7 @@ export const AppMain = () => {
             error
           );
         });
-    }, 500);
+    }, useSettingsStore.getState().autosaveDelay);
 
     return () => clearTimeout(timer);
 

@@ -57,10 +57,6 @@ export const MoreOptionsMenu = () => {
             select vault
           </button>
 
-          <div className="border-b border-border mt-0.5 mb-0.5" />
-          <button className="text-[14px] border-border-muted px-1 rounded-[3px] hover:bg-button-hover">
-            select vault
-          </button>
         </div>
       )}
     </div>
