@@ -15,7 +15,7 @@ export const CreateFolderButton = () => {
         if(!vaultPath) return;
         startCreating(
           getTargetDir(vaultPath, selectedPath, selectedType),
-          "file"
+          "folder"
         );
       }}
     >
