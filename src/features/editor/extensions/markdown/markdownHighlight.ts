@@ -72,5 +72,54 @@ export const markdownHighlight = syntaxHighlighting(
 
     // markdown symbol
     { tag: tags.processingInstruction, class: "cm-md-syntax" },
+
+    /* ---------- コードブロック内の色付け(赤紫パレット) ---------- */
+    // キーワード(function / return / const など)
+    {
+      tag: [
+        tags.keyword,
+        tags.controlKeyword,
+        tags.operatorKeyword,
+        tags.definitionKeyword,
+        tags.moduleKeyword,
+        tags.modifier,
+      ],
+      color: "#ff6fa5",
+    },
+    // 文字列
+    { tag: [tags.string, tags.special(tags.string), tags.regexp], color: "#e3a7f5" },
+    // 数値・真偽値・null
+    { tag: [tags.number, tags.bool, tags.null, tags.atom], color: "#c99bff" },
+    // コメント
+    {
+      tag: [tags.comment, tags.lineComment, tags.blockComment, tags.docComment],
+      color: "#8d6f9c",
+      fontStyle: "italic",
+    },
+    // 関数名・メソッド名
+    {
+      tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
+      color: "#ffb0d9",
+    },
+    // 型・クラス
+    { tag: [tags.typeName, tags.className, tags.namespace], color: "#f06fe0" },
+    // プロパティ・属性名
+    { tag: [tags.propertyName, tags.attributeName], color: "#f3c6ec" },
+    // 変数・引数
+    {
+      tag: [tags.variableName, tags.definition(tags.variableName), tags.self],
+      color: "#f2e7f5",
+    },
+    // 組み込み(console など)
+    { tag: tags.standard(tags.variableName), color: "#ff9ecb" },
+    // タグ名(HTML)
+    { tag: tags.tagName, color: "#ff6fa5" },
+    // 演算子・句読点は控えめに
+    {
+      tag: [tags.operator, tags.punctuation, tags.bracket, tags.separator],
+      color: "#b18fc4",
+    },
+    // エスケープ・メタ情報(``` の言語名など)
+    { tag: [tags.escape, tags.meta], color: "#c98bb8" },
   ])
 );

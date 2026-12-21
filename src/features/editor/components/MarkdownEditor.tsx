@@ -3,6 +3,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap, drawSelection } from "@codemirror/view";
 import { history, historyKeymap, defaultKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
+import { languages } from "@codemirror/language-data";
 import { GFM } from "@lezer/markdown";
 import { markdownTheme, markdownHighlight, HighlightExtension } from "@/features/editor/extensions/markdown";
 import { markdownDecorations } from "../extensions/markdown/markdownDecorations";
@@ -44,7 +45,11 @@ export const MarkdownEditor = ({ content, filePath, onChange }: Props) => {
     EditorState.create({
       doc,
       extensions: [
-        markdown({ extensions: [GFM, HighlightExtension, MathParser] }),
+        markdown({
+          extensions: [GFM, HighlightExtension, MathParser],
+          // ```js などのコードブロックを言語ごとに色付けする
+          codeLanguages: languages,
+        }),
         history(),
         drawSelection(), // ウィジェットがあってもカーソル・選択を正しく描画する
         keymap.of([...defaultKeymap, ...historyKeymap]),
