@@ -430,14 +430,13 @@
 }
 
 /* ============================================================
-   Markdownデザイン刷新 (plum editorial shapes / 発光なし)
-   - 色だけではなく形を変える: パネル・タブ・ダイヤ・ピル・帯。
-   - 発光(text-shadow / drop-shadow / ぼかした box-shadow)は
-     見にくいので使わない。影は inset の輪郭線だけにする。
-   - エディタ背景は周りのパネルと同じ(透明にして馴染ませる)。
+   Markdownデザイン (Obsidian風ミニマル / 色は赤紫のまま)
+   - 装飾を足さず、余白・文字の太さ・細い線だけで階層を示す。
+   - 発光・マーカー帯・ダイヤ等の形の装飾は使わない。
+   - 変更は Markdown 表記の見た目だけ。アプリ側のレイアウトは不変。
    - 行の高さ測定を崩さないため margin は使わない。
-     font-size / line-height は従来値を維持し、余白は padding、
-     形は background / border-radius / 疑似要素で作る。
+     余白は padding、線は border / background で表現する。
+   - 本文 line-height は 1.8。インライン数式の高さも合わせてある。
    ============================================================ */
 .cm-editor {
   background-color: transparent;
@@ -447,244 +446,179 @@
   background-color: transparent;
 }
 
-/* H1: 薄い梅色のパネル + 太い左帯 + 右へ消える下線。
-   左帯は background の層で描くので行の高さに影響しない */
-.cm-editor .cm-line.cm-heading-1 {
-  font-weight: 700;
-  color: #ffeef9;
+/* 本文カラム: 読みやすい幅(約720px)に中央寄せ。
+   padding で寄せるので CodeMirror の座標測定は崩れない */
+.cm-editor .cm-content {
+  line-height: 1.8;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  padding: 36px max(32px, calc((100% - 720px) / 2)) 120px;
+}
+/* インライン数式の高さを新しい line-height に合わせる */
+.cm-editor span.cm-math-widget {
+  height: 1.8em;
+  line-height: 1.8;
+}
+
+/* 見出し共通: マーカーや面は付けず、白に近い文字と余白だけ */
+.cm-editor .cm-line[class*="cm-heading-"] {
+  background: none;
   border-left: none;
-  border-radius: 0 16px 16px 0;
-  background:
-    linear-gradient(to bottom, var(--accent-rose), var(--primary) 55%, var(--accent-violet))
-      left center / 6px 100% no-repeat,
-    linear-gradient(to right,
-      color-mix(in srgb, var(--primary) 16%, transparent),
-      color-mix(in srgb, var(--accent-violet) 7%, transparent) 55%,
-      transparent 92%);
+  border-radius: 0;
+  color: #fdf6fc;
+  text-shadow: none;
 }
-/* 左帯の中央に小さな白いダイヤ */
-.cm-editor .cm-line.cm-heading-1::before {
-  left: 0;
-  top: calc(var(--pt) + 0.7em);
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border: none;
-  background: #fff0fa;
-  transform: rotate(45deg);
-  filter: none;
-}
-.cm-editor .cm-line.cm-heading-1::after {
-  content: "";
-  position: absolute;
-  left: 20px;
-  right: 16px;
-  bottom: 7px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--primary), color-mix(in srgb, var(--accent-violet) 40%, transparent) 55%, transparent);
-  pointer-events: none;
+.cm-editor .cm-line[class*="cm-heading-"]::before,
+.cm-editor .cm-line[class*="cm-heading-"]::after {
+  content: none;
+  display: none;
 }
 
-/* H2: 左にピル型タブ + 帯状に消える下線。文字は少しだけ内側へ */
+/* H1 / H2: 太字 + カラム幅いっぱいの細い下線 */
+.cm-editor .cm-line.cm-heading-1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  padding: 28px 0 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border-muted));
+}
 .cm-editor .cm-line.cm-heading-2 {
+  font-size: 25px;
   font-weight: 700;
-  color: #f9dcf3;
-  padding-left: 18px;
-  border-radius: 12px 12px 0 0;
-  background: linear-gradient(to right,
-    color-mix(in srgb, var(--primary) 10%, transparent),
-    transparent 58%);
-  background-size: 100% calc(100% - var(--line-gap));
-  background-repeat: no-repeat;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  padding: 30px 0 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border-muted));
 }
-.cm-editor .cm-line.cm-heading-2::before {
-  left: 18px;
-  bottom: calc(var(--line-gap) - 2px);
-  width: 52px;
-  height: 5px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--accent-rose), var(--primary));
-  box-shadow: none;
-}
-.cm-editor .cm-line.cm-heading-2::after {
-  left: 18px;
-  right: 0;
-  background: linear-gradient(to right,
-    color-mix(in srgb, var(--primary) 65%, transparent),
-    color-mix(in srgb, var(--accent-violet) 35%, transparent) 55%,
-    transparent);
-}
-
-/* H3: ダイヤのマーカー + 文字の下に短い線 */
+/* H3 以下: 下線なし、サイズと太さだけで段階を示す */
 .cm-editor .cm-line.cm-heading-3 {
+  font-size: 20px;
   font-weight: 700;
-  color: #f2d2ee;
-  padding-left: 24px;
+  line-height: 1.45;
+  padding: 26px 0 4px 0;
 }
-.cm-editor .cm-line.cm-heading-3::before {
-  left: 5px;
-  top: calc(var(--pt) + 0.75em);
-  width: 9px;
-  height: 9px;
-  margin-top: -4.5px;
-  background: linear-gradient(135deg, var(--accent-rose), var(--accent-violet));
-  border-radius: 2px;
-  transform: rotate(45deg);
-  box-shadow: none;
-}
-.cm-editor .cm-line.cm-heading-3::after {
-  content: "";
-  position: absolute;
-  left: 24px;
-  bottom: 1px;
-  width: 64px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--primary), transparent);
-  pointer-events: none;
-}
-
-/* H4: 輪郭だけのダイヤ */
 .cm-editor .cm-line.cm-heading-4 {
-  font-weight: 600;
-  color: #eccdf0;
-  padding-left: 24px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 22px 0 2px 0;
 }
-.cm-editor .cm-line.cm-heading-4::before {
-  left: 6px;
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  background: transparent;
-  border: 2px solid var(--primary);
-  border-radius: 2px;
-  transform: rotate(45deg);
-  box-shadow: none;
-  box-sizing: border-box;
-}
-
-/* H5: 太めのシェブロン */
 .cm-editor .cm-line.cm-heading-5 {
-  font-weight: 600;
-  color: #e3bde8;
-  padding-left: 24px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 20px 0 2px 0;
+  color: var(--text-secondary);
 }
-.cm-editor .cm-line.cm-heading-5::before {
-  left: 7px;
-  width: 7px;
-  height: 7px;
-  border-top: 2.5px solid var(--accent-rose);
-  border-right: 2.5px solid var(--accent-rose);
-  border-radius: 1px;
-  filter: none;
-}
-
-/* H6: 小さなカプセル型マーカー + 広い字間 */
 .cm-editor .cm-line.cm-heading-6 {
-  color: #d5b3e3;
-  padding-left: 26px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  padding: 20px 0 2px 0;
+  color: var(--text-muted);
 }
-.cm-editor .cm-line.cm-heading-6::before {
-  left: 3px;
-  width: 14px;
-  height: 6px;
-  margin-top: -3px;
-  background: linear-gradient(to right, var(--primary), var(--accent-violet));
-  border-radius: 999px;
-  box-shadow: none;
-}
-
-/* 見出しの # は赤紫寄りの薄色(発光なし) */
+/* 編集中に見える # は控えめな赤紫 */
 .cm-editor .cm-line[class*="cm-heading-"] .cm-md-syntax {
-  color: color-mix(in srgb, var(--primary) 60%, transparent);
+  color: color-mix(in srgb, var(--primary) 55%, transparent);
   text-shadow: none;
 }
 
-/* インライン要素: 形はピル・マーカー帯・下線で付ける */
+/* インライン要素 */
 .cm-editor .cm-md-strong {
-  color: #ff8ae0;
+  color: #ffffff;
+  font-weight: 700;
+  background: none;
   text-shadow: none;
-  /* 下半分だけに色帯を敷くマーカー風 */
-  background-image: linear-gradient(to top,
-    color-mix(in srgb, var(--primary) 26%, transparent) 0 38%,
-    transparent 38%);
-  border-radius: 2px;
 }
 .cm-editor .cm-md-em {
-  color: #dcbdf7;
-  text-decoration: underline dotted color-mix(in srgb, var(--accent-violet) 65%, transparent) 1.5px;
-  text-underline-offset: 4px;
+  color: inherit;
+  font-style: italic;
+  font-weight: 400;
+  text-decoration: none;
 }
 .cm-editor .cm-md-code {
-  background-color: color-mix(in srgb, var(--accent-violet) 18%, transparent);
-  color: #f5c2ee;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-violet) 40%, transparent);
+  background-color: color-mix(in srgb, var(--accent-violet) 15%, transparent);
+  color: #f6d7f1;
+  border-radius: 5px;
+  box-shadow: none;
+  padding: 1px 6px;
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 0.92em;
+  font-size: 0.9em;
 }
 .cm-editor .cm-md-highlight {
-  background: linear-gradient(to right, rgba(255, 77, 141, 0.34), rgba(155, 92, 255, 0.34));
-  border-radius: 999px;
-  padding: 1px 7px;
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--text-primary);
+  border-radius: 3px;
+  padding: 1px 4px;
 }
 .cm-editor .cm-md-link {
-  color: #ffa8d2;
-  text-decoration-color: color-mix(in srgb, var(--accent-rose) 75%, transparent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  border-radius: 3px;
+  color: var(--primary-hover);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .cm-editor .cm-md-strike {
-  text-decoration-thickness: 2px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  text-decoration-thickness: 1.5px;
 }
-/* 箇条書き: 小さなダイヤ(文字は decorations 側で ◆) */
+/* 箇条書き: 普通の丸に戻す */
 .cm-editor .cm-md-bullet {
-  color: var(--accent-rose);
-  font-size: 0.58em;
+  color: var(--text-secondary);
+  font-size: 1em;
   text-align: center;
-  vertical-align: 0.18em;
+  vertical-align: baseline;
   text-shadow: none;
 }
 
-/* 引用: 太い左帯 + 右へ消える面。行ごとに角丸は付けない
-   (連続行で継ぎ目が出るため) */
+/* 引用: 面は付けず、細い左バーと薄い文字だけ */
 .cm-editor .cm-line.cm-md-quote-line {
-  background: linear-gradient(to right,
-    color-mix(in srgb, var(--primary) 12%, transparent),
-    color-mix(in srgb, var(--accent-violet) 5%, transparent) 60%,
-    transparent);
-  box-shadow: inset 4px 0 0 var(--primary);
-  padding-left: 20px;
-  color: #e0c6ea;
-  font-style: italic;
+  background: none;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--primary) 38%, var(--border-muted));
+  padding-left: 16px;
+  color: var(--text-secondary);
+  font-style: normal;
 }
 
-/* コードブロック: 沈んだ面 + バイオレットの左帯 + 上端の細い輪郭 */
+/* コードブロック: 少し明るい面のパネル。左帯は付けない。
+   角丸は最初/最後の行だけ(decorations が first/last クラスを付ける) */
 .cm-editor .cm-line.cm-md-codeblock-line {
-  background-color: color-mix(in srgb, #000000 32%, transparent);
-  box-shadow:
-    inset 4px 0 0 color-mix(in srgb, var(--accent-violet) 75%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--accent-violet) 14%, transparent);
-  padding-left: 20px;
-  color: #efdaf8;
+  background-color: color-mix(in srgb, var(--accent-violet) 10%, var(--surface));
+  box-shadow: none;
+  padding-left: 16px;
+  color: #f0dcf5;
+  font-size: 14px;
+}
+.cm-editor .cm-line.cm-md-codeblock-first {
+  border-radius: 8px 8px 0 0;
+}
+.cm-editor .cm-line.cm-md-codeblock-last {
+  border-radius: 0 0 8px 8px;
+}
+.cm-editor .cm-line.cm-md-codeblock-first.cm-md-codeblock-last {
+  border-radius: 8px;
 }
 
-/* 水平線: 中央に丸い点、左右へ消える線 */
+/* 水平線: 細い線1本 */
 .cm-editor .cm-line.cm-md-hr-line {
-  background-image:
-    radial-gradient(circle, var(--primary) 0 3.5px, transparent 4.5px),
-    linear-gradient(to right, transparent, var(--accent-rose) 28%, var(--primary) 50%, var(--accent-violet) 72%, transparent);
-  background-size: 14px 14px, 100% 1.5px;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
+  background-image: linear-gradient(to right,
+    transparent,
+    color-mix(in srgb, var(--primary) 35%, var(--border-muted)) 12%,
+    color-mix(in srgb, var(--primary) 35%, var(--border-muted)) 88%,
+    transparent);
+  background-size: 100% 1px;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
-/* 表: 薄い面 + 左の細帯で表の塊を示す */
+/* 表: 面や帯は付けず、等幅のまま薄紫に */
 .cm-editor .cm-line.cm-md-table-line {
-  background-color: color-mix(in srgb, var(--accent-violet) 6%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent-violet) 45%, transparent);
-  padding-left: 12px;
-  color: #e9d2f4;
+  background: none;
+  box-shadow: none;
+  padding-left: 0;
+  color: #ecd9f2;
 }

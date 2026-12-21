@@ -34,7 +34,7 @@ class BulletWidget extends WidgetType {
   toDOM() {
     const span = document.createElement("span");
     span.className = "cm-md-bullet";
-    span.textContent = "◆";
+    span.textContent = "•";
     return span;
   }
 }
@@ -114,7 +114,16 @@ const buildDecorations = (
           // 中の QuoteMark の非表示処理は続ける
         }
         if (node.name === "FencedCode" || node.name === "CodeBlock") {
-          addLineRange(node.from, node.to, "cm-md-codeblock-line", "code-line");
+          // パネルの角丸のため、最初と最後の行に印を付ける
+          const first = state.doc.lineAt(node.from).number;
+          const last = state.doc.lineAt(Math.max(node.from, node.to - 1)).number;
+          for (let n = first; n <= last; n++) {
+            const line = state.doc.line(n);
+            let cls = "cm-md-codeblock-line";
+            if (n === first) cls += " cm-md-codeblock-first";
+            if (n === last) cls += " cm-md-codeblock-last";
+            addLine(line.from, Decoration.line({ class: cls }), "code-line");
+          }
           return false; // コードの中身は記号として扱わない
         }
         if (node.name === "Table") {
@@ -149,7 +158,7 @@ const buildDecorations = (
           return false; // 中の LinkMark や URL は処理しない
         }
 
-        // 箇条書き: カーソルが行の外なら "-" "*" "+" を小さなダイヤ「◆」に置き換える
+        // 箇条書き: カーソルが行の外なら "-" "*" "+" を「•」に置き換える
         if (node.name === "ListMark") {
           const text = state.doc.sliceString(node.from, node.to);
           const line = state.doc.lineAt(node.from);
@@ -223,7 +232,7 @@ export const markdownDecorations = (getBaseDir: () => string) =>
     },
     {
       decorations: (plugin) => plugin.decorations,
-      // 置換(非表示の記号・画像・「◆」)の範囲をカーソルが1つの塊として飛び越えるようにする
+      // 置換(非表示の記号・画像・「•」)の範囲をカーソルが1つの塊として飛び越えるようにする
       provide: (plugin) =>
         EditorView.atomicRanges.of(
           (view) => view.plugin(plugin)?.decorations ?? Decoration.none
