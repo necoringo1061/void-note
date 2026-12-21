@@ -38,44 +38,18 @@ export const AppTitlebar = () => {
           data-tauri-drag-region
           className="flex gap-3 items-center ml-3"
         >
-          {/* 赤紫グラデーションのブランドアイコン */}
-          <svg
+          {/* 元のアイコン(icon.png)を赤紫に加工して表示 */}
+          <img
             data-tauri-drag-region
-            className="h-4 w-4 shrink-0"
-            viewBox="0 0 24 24"
+            src="/icon.png"
+            alt=""
             aria-hidden="true"
+            className="h-4 w-4 shrink-0"
             style={{
               filter:
-                "drop-shadow(0 0 5px rgba(227, 79, 208, 0.65))",
+                "hue-rotate(105deg) saturate(1.35) brightness(1.05) drop-shadow(0 0 5px rgba(227, 79, 208, 0.55))",
             }}
-          >
-            <defs>
-              <linearGradient
-                id="void-icon-gradient"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor="#ff4d8d" />
-                <stop offset="55%" stopColor="#e34fd0" />
-                <stop offset="100%" stopColor="#9b5cff" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M12 2 L21 12 L12 22 L3 12 Z"
-              fill="none"
-              stroke="url(#void-icon-gradient)"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <circle
-              cx="12"
-              cy="12"
-              r="3"
-              fill="url(#void-icon-gradient)"
-            />
-          </svg>
+          />
           <p
             data-tauri-drag-region
             className="text-[14px] text-text-title font-semibold tracking-[1px]"

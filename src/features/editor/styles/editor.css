@@ -428,3 +428,160 @@
   font-size: 14.5px;
   letter-spacing: 0;
 }
+
+/* ============================================================
+   Markdownデザイン刷新 (neon plum editorial)
+   - エディタ背景は周りのパネルと同じ(透明にして馴染ませる)
+   - 行の高さ測定を崩さないため、余白は padding のまま。
+     font-size / line-height / padding は従来値を維持し、
+     色・影・線・面だけで見た目を刷新する。
+   ============================================================ */
+.cm-editor {
+  background-color: transparent;
+}
+.cm-editor .cm-scroller,
+.cm-editor .cm-content {
+  background-color: transparent;
+}
+
+/* H1: 発光する白桃色 + 左のグラデーションバー + 下の細線 */
+.cm-editor .cm-line.cm-heading-1 {
+  font-weight: 700;
+  color: #ffe6f8;
+  text-shadow: 0 0 18px rgba(227, 79, 208, 0.35);
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(to bottom, var(--accent-rose), var(--primary), var(--accent-violet)) 1;
+}
+.cm-editor .cm-line.cm-heading-1::before {
+  border-top-color: var(--accent-rose);
+  border-left-color: var(--accent-rose);
+  filter: drop-shadow(0 0 4px rgba(255, 77, 141, 0.8));
+}
+.cm-editor .cm-line.cm-heading-1::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--primary) 55%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+/* H2: 赤紫の太い短線 + バイオレットへ消える下線 */
+.cm-editor .cm-line.cm-heading-2 {
+  font-weight: 700;
+  color: #f8d2f1;
+}
+.cm-editor .cm-line.cm-heading-2::before {
+  width: 44px;
+  background: linear-gradient(to right, var(--accent-rose), var(--primary));
+  box-shadow: 0 0 8px rgba(227, 79, 208, 0.55);
+}
+.cm-editor .cm-line.cm-heading-2::after {
+  background: linear-gradient(to right, var(--primary), color-mix(in srgb, var(--accent-violet) 45%, transparent) 55%, transparent);
+}
+
+/* H3: 光る縦棒 + 薄桃色 */
+.cm-editor .cm-line.cm-heading-3 {
+  font-weight: 700;
+  color: #f0c9ec;
+}
+.cm-editor .cm-line.cm-heading-3::before {
+  width: 4px;
+  background: linear-gradient(to bottom, var(--accent-rose), var(--accent-violet));
+  box-shadow: 0 0 8px rgba(227, 79, 208, 0.5);
+}
+
+/* H4: 45度回転したダイヤ */
+.cm-editor .cm-line.cm-heading-4 {
+  font-weight: 600;
+  color: #e9c2e6;
+}
+.cm-editor .cm-line.cm-heading-4::before {
+  background: linear-gradient(135deg, var(--accent-rose), var(--accent-violet));
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  box-shadow: 0 0 6px rgba(227, 79, 208, 0.55);
+}
+
+/* H5: ローズのシェブロン */
+.cm-editor .cm-line.cm-heading-5 {
+  font-weight: 600;
+  color: #dfb6e2;
+}
+.cm-editor .cm-line.cm-heading-5::before {
+  border-top-color: var(--accent-rose);
+  border-right-color: var(--accent-rose);
+  filter: drop-shadow(0 0 3px rgba(255, 77, 141, 0.7));
+}
+
+/* H6: バイオレットのドット + 広い字間 */
+.cm-editor .cm-line.cm-heading-6 {
+  color: #cfa8dd;
+}
+.cm-editor .cm-line.cm-heading-6::before {
+  background: var(--accent-violet);
+  box-shadow: 0 0 6px rgba(155, 92, 255, 0.7);
+}
+
+/* 見出しの # は赤紫寄りの薄色 */
+.cm-editor .cm-line[class*="cm-heading-"] .cm-md-syntax {
+  color: color-mix(in srgb, var(--primary) 65%, transparent);
+  text-shadow: none;
+}
+
+/* インライン要素 */
+.cm-editor .cm-md-strong {
+  color: #ff8ae0;
+  text-shadow: 0 0 10px rgba(227, 79, 208, 0.25);
+}
+.cm-editor .cm-md-em {
+  color: #d9b8f5;
+}
+.cm-editor .cm-md-code {
+  background-color: color-mix(in srgb, var(--accent-violet) 16%, transparent);
+  color: #f3b8ec;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-violet) 35%, transparent);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.92em;
+}
+.cm-editor .cm-md-highlight {
+  background: linear-gradient(to right, rgba(255, 77, 141, 0.38), rgba(155, 92, 255, 0.38));
+  border-radius: 4px;
+}
+.cm-editor .cm-md-link {
+  color: #ff9ecb;
+  text-decoration-color: color-mix(in srgb, var(--accent-rose) 70%, transparent);
+  text-underline-offset: 4px;
+}
+.cm-editor .cm-md-bullet {
+  color: var(--accent-rose);
+  text-shadow: 0 0 6px rgba(255, 77, 141, 0.6);
+}
+
+/* 引用: グラデーションの左バー + 薄い面 */
+.cm-editor .cm-line.cm-md-quote-line {
+  background: linear-gradient(to right, color-mix(in srgb, var(--primary) 10%, transparent), transparent 65%);
+  box-shadow: inset 3px 0 0 var(--primary);
+  color: #dcbfe6;
+  font-style: italic;
+}
+
+/* コードブロック: 沈んだ面 + バイオレットの左バー */
+.cm-editor .cm-line.cm-md-codeblock-line {
+  background-color: color-mix(in srgb, #000000 28%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent-violet) 70%, transparent);
+  color: #ecd9f7;
+}
+
+/* 水平線: 中央が光るグラデーション */
+.cm-editor .cm-line.cm-md-hr-line {
+  background-image: linear-gradient(to right, transparent, var(--accent-rose) 30%, var(--primary) 50%, var(--accent-violet) 70%, transparent);
+}
+
+/* 表: 区切りを意識した薄紫の等幅 */
+.cm-editor .cm-line.cm-md-table-line {
+  color: #e6cdf2;
+}

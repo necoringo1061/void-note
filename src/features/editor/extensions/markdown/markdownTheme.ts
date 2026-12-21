@@ -4,7 +4,7 @@ export const markdownTheme = EditorView.theme({
   // エディタ全体
   "&": {
     height: "100%",
-    backgroundColor: "var(--background)",
+    backgroundColor: "transparent", // 周りのパネル背景と同じにする
     color: "var(--text-primary)",
     fontSize: "16px",
   },
