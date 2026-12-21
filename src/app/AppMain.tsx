@@ -5,6 +5,7 @@ import { MarkdownEditor } from "@/features/editor/components/MarkdownEditor";
 
 import { ImagePreview } from "@/features/image-preview/components/ImagePreview";
 import { AudioPreview } from "@/features/audio-preview/components/AudioPreview";
+import { PdfPreview } from "@/features/pdf-preview/components/PdfPreview";
 
 import {
   readTextFile,
@@ -252,8 +253,11 @@ export const AppMain = () => {
                   <AudioPreview path={activePath} />
                 )}
 
+                {selectedFileType === "pdfFile" && (
+                  <PdfPreview path={activePath} />
+                )}
+
                 {(
-                  selectedFileType === "pdfFile" ||
                   selectedFileType === "videoFile" ||
                   selectedFileType === "unknownFile"
                 ) && (
