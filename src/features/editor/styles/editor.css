@@ -482,49 +482,56 @@
   display: none;
 }
 
-/* H1 / H2: 太字 + カラム幅いっぱいの細い下線 */
+/* H1: 一番大きく太く、下線も太く赤紫寄りに */
 .cm-editor .cm-line.cm-heading-1 {
-  font-size: 30px;
-  font-weight: 700;
+  font-size: 32px;
+  font-weight: 800;
   line-height: 1.35;
   letter-spacing: 0.01em;
-  padding: 28px 0 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border-muted));
+  padding: 30px 0 12px 0;
+  border-bottom: 2px solid color-mix(in srgb, var(--primary) 55%, var(--border-muted));
 }
+/* H2: H1より一回り小さく、下線は細く控えめに */
 .cm-editor .cm-line.cm-heading-2 {
   font-size: 25px;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.01em;
-  padding: 30px 0 10px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border-muted));
+  padding: 32px 0 9px 0;
+  border-bottom: 1px solid var(--border-muted);
 }
-/* H3 以下: 下線なし、サイズと太さだけで段階を示す */
+/* H3: 下線なし・白い太字。H4とはサイズと色で分ける */
 .cm-editor .cm-line.cm-heading-3 {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   line-height: 1.45;
-  padding: 26px 0 4px 0;
+  padding: 28px 0 4px 0;
 }
+/* H4: 本文より少し大きく、薄桃色 */
 .cm-editor .cm-line.cm-heading-4 {
-  font-size: 17px;
+  font-size: 17.5px;
   font-weight: 700;
   line-height: 1.5;
-  padding: 22px 0 2px 0;
+  letter-spacing: 0.02em;
+  padding: 24px 0 2px 0;
+  color: #f0c9ec;
 }
+/* H5: 本文サイズで赤紫。色で見出しだと分かる */
 .cm-editor .cm-line.cm-heading-5 {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.5;
-  padding: 20px 0 2px 0;
-  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+  padding: 22px 0 2px 0;
+  color: var(--primary-hover);
 }
+/* H6: 小さく薄く、字間を広げてラベルのように */
 .cm-editor .cm-line.cm-heading-6 {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.5;
-  letter-spacing: 0.04em;
-  padding: 20px 0 2px 0;
+  letter-spacing: 0.14em;
+  padding: 22px 0 2px 0;
   color: var(--text-muted);
 }
 /* 編集中に見える # は控えめな赤紫 */
