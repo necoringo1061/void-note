@@ -1,4 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+} from "lucide-react";
 import { useEditorStore } from "@/store/editorStore";
 
 export type OutlineHeading = {
@@ -91,6 +97,44 @@ export const Outline = ({ content }: Props) => {
   const cursorLine = useEditorStore((s) => s.cursorLine);
   const jumpTo = useEditorStore((s) => s.jumpTo);
 
+  // 閉じている見出しのキー(レベル+テキスト+同名の何番目か)
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+
+  const keys = useMemo(() => {
+    const seen = new Map<string, number>();
+    return headings.map((h) => {
+      const base = `${h.level}:${h.text}`;
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      return `${base}#${n}`;
+    });
+  }, [headings]);
+
+  // 子見出しを持つか(次の見出しが自分より深いか)
+  const hasChildren = useMemo(
+    () =>
+      headings.map(
+        (h, i) => i + 1 < headings.length && headings[i + 1].level > h.level
+      ),
+    [headings]
+  );
+
+  // 閉じた見出しの配下は隠す
+  const visible = useMemo(() => {
+    const result: boolean[] = [];
+    let hideBelowLevel: number | null = null;
+    headings.forEach((h, i) => {
+      if (hideBelowLevel !== null && h.level > hideBelowLevel) {
+        result.push(false);
+        return;
+      }
+      hideBelowLevel = null;
+      result.push(true);
+      if (collapsed.has(keys[i])) hideBelowLevel = h.level;
+    });
+    return result;
+  }, [headings, keys, collapsed]);
+
   // カーソル位置より前にある最後の見出しを「現在位置」とする
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -100,61 +144,133 @@ export const Outline = ({ content }: Props) => {
     return index;
   }, [headings, cursorLine]);
 
+  const toggle = (key: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  const collapseAll = () =>
+    setCollapsed(new Set(keys.filter((_, i) => hasChildren[i])));
+  const expandAll = () => setCollapsed(new Set());
+
   return (
-    <div className="flex flex-col h-full min-h-0 p-1">
+    <div className="flex flex-col h-full min-h-0">
       {/* Header */}
-      <div className="flex items-center justify-between w-[90%] mx-auto text-text-primary py-1 px-1.5 shrink-0">
-        <p className="text-[12px] text-text-disabled font-semibold tracking-wider">
+      <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">
           Outline
+          {headings.length > 0 && (
+            <span className="ml-2 normal-case tracking-normal text-text-disabled">
+              {headings.length}
+            </span>
+          )}
         </p>
+        {headings.length > 0 && (
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={expandAll}
+              title="すべて開く"
+              className="rounded-[5px] p-1 text-text-muted hover:bg-button-hover hover:text-text-primary"
+            >
+              <ChevronsUpDown size={15} strokeWidth={1.7} />
+            </button>
+            <button
+              onClick={collapseAll}
+              title="すべて閉じる"
+              className="rounded-[5px] p-1 text-text-muted hover:bg-button-hover hover:text-text-primary"
+            >
+              <ChevronsDownUp size={15} strokeWidth={1.7} />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Divider */}
-      <div className="w-[95%] mx-auto border-b border-border-muted shrink-0" />
-
       {/* Content */}
-      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-2 py-1.5">
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-1.5 pb-2">
         {content === null ? (
-          <p className="text-[12px] text-text-muted px-2 py-1">
+          <p className="text-[12px] leading-relaxed text-text-muted px-2 py-1">
             Markdownファイルを開くと見出しが表示されます
           </p>
         ) : headings.length === 0 ? (
-          <p className="text-[12px] text-text-muted px-2 py-1">
+          <p className="text-[12px] leading-relaxed text-text-muted px-2 py-1">
             見出しがありません
           </p>
         ) : (
-          <ul className="flex flex-col gap-0.5">
-            {headings.map((h, i) => (
-              <li key={`${h.line}-${h.pos}`}>
-                <button
-                  onClick={() => jumpTo(h.pos)}
-                  title={h.text}
-                  className={`
-                    w-full text-left truncate rounded-md
-                    px-2 py-1 text-[13px] leading-snug
-                    transition-colors
-                    ${
-                      i === activeIndex
-                        ? "bg-button-active text-text-primary"
-                        : "text-text-secondary hover:bg-button-hover hover:text-text-primary"
-                    }
-                    ${h.level === 1 ? "font-semibold" : ""}
-                  `}
-                  style={{
-                    paddingLeft: `${8 + (h.level - 1) * 14}px`,
-                    boxShadow:
-                      i === activeIndex
+          <ul className="flex flex-col">
+            {headings.map((h, i) => {
+              if (!visible[i]) return null;
+              const isActive = i === activeIndex;
+              const isCollapsed = collapsed.has(keys[i]);
+              return (
+                <li key={keys[i]} className="relative">
+                  {/* 階層のガイド線 */}
+                  {h.level > 1 && (
+                    <span
+                      aria-hidden
+                      className="absolute top-0 bottom-0 border-l border-border-muted"
+                      style={{ left: `${8 + (h.level - 2) * 14 + 7}px` }}
+                    />
+                  )}
+                  <div
+                    className={`
+                      group flex items-center rounded-md pr-1
+                      transition-colors
+                      ${isActive ? "bg-button-active" : "hover:bg-button-hover"}
+                    `}
+                    style={{
+                      marginLeft: `${(h.level - 1) * 14}px`,
+                      boxShadow: isActive
                         ? "inset 2px 0 0 var(--primary)"
                         : undefined,
-                  }}
-                >
-                  <span className="text-primary text-[11px] mr-1.5">
-                    {"#".repeat(h.level)}
-                  </span>
-                  {h.text || "(無題の見出し)"}
-                </button>
-              </li>
-            ))}
+                    }}
+                  >
+                    {hasChildren[i] ? (
+                      <button
+                        onClick={() => toggle(keys[i])}
+                        title={isCollapsed ? "開く" : "閉じる"}
+                        className="shrink-0 rounded p-0.5 text-text-muted hover:text-text-primary"
+                      >
+                        {isCollapsed ? (
+                          <ChevronRight size={14} strokeWidth={1.8} />
+                        ) : (
+                          <ChevronDown size={14} strokeWidth={1.8} />
+                        )}
+                      </button>
+                    ) : (
+                      <span className="w-[18px] shrink-0" />
+                    )}
+                    <button
+                      onClick={() => jumpTo(h.pos)}
+                      title={h.text}
+                      className={`
+                        min-w-0 flex-1 truncate py-1 text-left leading-snug
+                        ${
+                          h.level === 1
+                            ? "text-[13.5px] font-semibold text-text-primary"
+                            : h.level === 2
+                              ? "text-[13px] text-text-primary"
+                              : "text-[12.5px] text-text-secondary group-hover:text-text-primary"
+                        }
+                        ${isActive ? "text-text-primary" : ""}
+                      `}
+                    >
+                      <span className="mr-1.5 text-[10px] font-medium text-primary opacity-70">
+                        {"#".repeat(h.level)}
+                      </span>
+                      {h.text || "(無題の見出し)"}
+                      {isCollapsed && (
+                        <span className="ml-1.5 text-[11px] text-text-disabled">
+                          …
+                        </span>
+                      )}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
